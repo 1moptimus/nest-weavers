@@ -1,10 +1,12 @@
 ---
-// Project detail page: facts, description and photo gallery with a lightweight lightbox (<dialog>, no framework).
+// Project detail page: photo hero (cover), facts beside the description, then the remaining photos with the shared lightbox.
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import ProjectCollage from '../../components/ProjectCollage.astro';
 import { getProjectPhotos } from '../../lib/projectPhotos';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHero from '../../components/PageHero.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PhotoHero from '../../components/PhotoHero.astro';
+import Lightbox from '../../components/Lightbox.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', (p) => !p.data.draft);
@@ -19,32 +21,56 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { title, summary, area, location, year, category } = project.data;
+const { title, summary, area, location, year, category, cover } = project.data;
 const { Content } = await render(project);
 const place = area ? `${area}, ${location}` : location;
+const coverAlt = `${title}: ${category.toLowerCase()} project in ${place}`;
 
-const photos = await getProjectPhotos(project);
+// The cover is already the hero, so the collage starts with the gallery photos.
+const photos = (await getProjectPhotos(project)).slice(cover ? 1 : 0);
 ---
 
-<BaseLayout title={title} description={summary}>
-  <PageHero title={title} text={summary} eyebrow={`${category} · ${place}`} />
+<BaseLayout
+  title={title}
+  description={summary}
+  image={cover}
+  imageAlt={cover ? coverAlt : undefined}
+>
+  {
+    cover ? (
+      <PhotoHero image={cover} alt={coverAlt} title={title} text={summary}>
+        <a
+          href="/projects/"
+          class="back-link mb-4 inline-block text-sm"
+          slot="before"
+        >
+          All projects
+        </a>
+      </PhotoHero>
+    ) : (
+      <PageHeader title={title} text={summary} />
+    )
+  }
 
-  <div class="mx-auto max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14">
-    <a href="/#list-heading" class="back-link text-sm">← All projects</a>
-
-    <dl class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+  <div
+    class="mx-auto grid max-w-6xl gap-8 px-4 pt-12 sm:px-6 sm:pt-16 md:grid-cols-12 md:gap-10"
+  >
+    <dl
+      class="grid grid-cols-2 gap-x-6 gap-y-4 self-start md:col-span-4 md:grid-cols-1"
+    >
       <div><dt class="meta-label">Location</dt><dd>{place}</dd></div>
       <div><dt class="meta-label">Year</dt><dd>{year}</dd></div>
       <div><dt class="meta-label">Category</dt><dd>{category}</dd></div>
     </dl>
-
-    <div class="mt-8 max-w-3xl"><Content /></div>
+    <div class="max-w-[38rem] leading-relaxed md:col-span-8 md:col-start-5">
+      <Content />
+    </div>
   </div>
 
   {
     photos.length > 0 && (
       <section
-        class="mx-auto max-w-6xl px-4 pt-12 pb-4 sm:px-6 sm:pt-16"
+        class="mx-auto max-w-6xl px-4 pt-14 pb-4 sm:px-6 sm:pt-20"
         aria-label={`${title} photos`}
       >
         <ProjectCollage photos={photos} lightbox />
@@ -52,122 +78,24 @@ const photos = await getProjectPhotos(project);
     )
   }
 
-  <dialog id="lightbox" class="lightbox" aria-label="Photo viewer">
-    <form method="dialog">
-      <button class="lightbox__close" aria-label="Close photo">×</button>
-    </form>
-    <button
-      class="lightbox__nav lightbox__prev"
-      aria-label="Previous photo"
-      type="button">‹</button
-    >
-    <img alt="" />
-    <button
-      class="lightbox__nav lightbox__next"
-      aria-label="Next photo"
-      type="button">›</button
-    >
-  </dialog>
+  <Lightbox />
 </BaseLayout>
-
-<script>
-  const dialog = document.querySelector<HTMLDialogElement>('#lightbox');
-  const links = Array.from(
-    document.querySelectorAll<HTMLAnchorElement>('[data-lightbox]'),
-  );
-  if (dialog && links.length) {
-    const img = dialog.querySelector('img')!;
-    let index = 0;
-    const show = (i: number) => {
-      index = (i + links.length) % links.length;
-      img.src = links[index].href;
-      img.alt = links[index].dataset.alt ?? '';
-    };
-    links.forEach((a, i) =>
-      a.addEventListener('click', (e) => {
-        e.preventDefault();
-        show(i);
-        dialog.showModal();
-      }),
-    );
-    dialog
-      .querySelector('.lightbox__prev')!
-      .addEventListener('click', () => show(index - 1));
-    dialog
-      .querySelector('.lightbox__next')!
-      .addEventListener('click', () => show(index + 1));
-    dialog.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') show(index - 1);
-      if (e.key === 'ArrowRight') show(index + 1);
-    });
-    // Click on the backdrop closes the viewer.
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) dialog.close();
-    });
-  }
-</script>
 
 <style>
   .back-link {
     color: var(--color-ink-muted);
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
   .back-link:hover {
     color: var(--color-ink);
   }
-  .meta-label {
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-ink-muted);
-  }
-  .lightbox {
-    max-width: none;
-    max-height: none;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    border: 0;
-    background: rgb(0 0 0 / 0.92);
-    color: #fff;
-  }
-  .lightbox[open] {
-    display: grid;
-    place-items: center;
-  }
-  .lightbox img {
-    max-width: 92vw;
-    max-height: 90vh;
-    object-fit: contain;
-  }
-  .lightbox__close,
-  .lightbox__nav {
-    position: absolute;
-    background: rgb(255 255 255 / 0.12);
-    color: #fff;
-    border: 0;
-    border-radius: 999px;
-    width: 2.75rem;
-    height: 2.75rem;
-    font-size: 1.75rem;
-    line-height: 1;
-    cursor: pointer;
-  }
-  .lightbox__close {
-    top: 1rem;
-    right: 1rem;
-  }
-  .lightbox__nav {
-    top: 50%;
-    transform: translateY(-50%);
-  }
-  .lightbox__prev {
-    left: 1rem;
-  }
-  .lightbox__next {
-    right: 1rem;
-  }
-  .lightbox button:focus-visible {
-    outline: 3px solid #fff;
+  .back-link:focus-visible {
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
+  }
+  .meta-label {
+    font-size: 0.875rem;
+    color: var(--color-ink-muted);
   }
 </style>

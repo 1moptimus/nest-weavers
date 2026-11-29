@@ -1,0 +1,178 @@
+---
+// Full-screen photo viewer (<dialog>, no framework). Opens for any link marked `data-lightbox`
+// (e.g. ProjectCollage with `lightbox`): the link's href is the large image, `data-alt` its alt text.
+// Optional `data-caption` (e.g. the project title) is shown with the counter.
+// Arrow keys, the buttons or a sideways swipe step through every visible lightbox link on the page (links inside
+// hidden elements, such as a filtered-out gallery chapter, are skipped);
+// Esc, the close button or the backdrop closes it. Neighbouring photos are preloaded.
+---
+
+<dialog id="lightbox" class="lightbox" aria-label="Photo viewer">
+  <form method="dialog">
+    <button class="lightbox__close" aria-label="Close photo">×</button>
+  </form>
+  <button
+    class="lightbox__nav lightbox__prev"
+    aria-label="Previous photo"
+    type="button">‹</button
+  >
+  <img alt="" />
+  <button
+    class="lightbox__nav lightbox__next"
+    aria-label="Next photo"
+    type="button">›</button
+  >
+  <p class="lightbox__count" aria-live="polite"></p>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#lightbox');
+  const allLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('[data-lightbox]'),
+  );
+  if (dialog && allLinks.length) {
+    // The set the viewer steps through; refreshed each time it opens, so it follows page filters.
+    let links = allLinks;
+    const img = dialog.querySelector('img')!;
+    const count = dialog.querySelector('.lightbox__count')!;
+    const wrap = (i: number) => (i + links.length) % links.length;
+    let index = 0;
+
+    const preload = (i: number) => {
+      new Image().src = links[wrap(i)].href;
+    };
+    const show = (i: number) => {
+      index = wrap(i);
+      img.src = links[index].href;
+      img.alt = links[index].dataset.alt ?? '';
+      const caption = links[index].dataset.caption;
+      count.textContent = `${caption ? `${caption} · ` : ''}${index + 1} / ${links.length}`;
+      if (links.length > 1) {
+        preload(index + 1);
+        preload(index - 1);
+      }
+    };
+
+    allLinks.forEach((a) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        links = allLinks.filter((l) => l.getClientRects().length > 0);
+        show(Math.max(0, links.indexOf(a)));
+        dialog.showModal();
+      }),
+    );
+    dialog
+      .querySelector('.lightbox__prev')!
+      .addEventListener('click', () => show(index - 1));
+    dialog
+      .querySelector('.lightbox__next')!
+      .addEventListener('click', () => show(index + 1));
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(index - 1);
+      if (e.key === 'ArrowRight') show(index + 1);
+    });
+
+    // Swipe left/right on touch screens. A mostly-vertical gesture is ignored.
+    let startX = 0;
+    let startY = 0;
+    let swiped = false;
+    dialog.addEventListener(
+      'touchstart',
+      (e) => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      },
+      { passive: true },
+    );
+    dialog.addEventListener(
+      'touchend',
+      (e) => {
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          swiped = true;
+          show(dx < 0 ? index + 1 : index - 1);
+        }
+      },
+      { passive: true },
+    );
+
+    // Click on the backdrop closes the viewer (but not the click that ends a swipe).
+    dialog.addEventListener('click', (e) => {
+      if (swiped) {
+        swiped = false;
+        return;
+      }
+      if (e.target === dialog) dialog.close();
+    });
+    // Return focus to the photo that was last shown, so keyboard users keep their place.
+    dialog.addEventListener('close', () => links[index].focus());
+  }
+</script>
+
+<style>
+  /* Always a dark viewer: colours come from the --color-overlay* tokens. */
+  .lightbox {
+    max-width: none;
+    max-height: none;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: var(--color-overlay);
+    color: var(--color-overlay-ink);
+    touch-action: pan-y;
+  }
+  .lightbox[open] {
+    display: grid;
+    place-items: center;
+  }
+  .lightbox img {
+    max-width: 92vw;
+    max-height: 90vh;
+    object-fit: contain;
+  }
+  .lightbox__close,
+  .lightbox__nav {
+    position: absolute;
+    background: var(--color-overlay-control);
+    color: var(--color-overlay-ink);
+    border: 0;
+    border-radius: 999px;
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .lightbox__close {
+    top: 1rem;
+    right: 1rem;
+  }
+  .lightbox__nav {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .lightbox__prev {
+    left: 1rem;
+  }
+  .lightbox__next {
+    right: 1rem;
+  }
+  .lightbox__count {
+    position: absolute;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: var(--color-overlay-control);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .lightbox button:focus-visible {
+    outline: 3px solid var(--color-overlay-ink);
+    outline-offset: 2px;
+  }
+</style>

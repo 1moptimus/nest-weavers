@@ -1,32 +1,267 @@
 ---
-import { getEntry } from 'astro:content';
+// Gallery: every photo of every published project, as numbered chapters (sticky caption beside justified photo rows),
+// with a sticky filter bar to show one project at a time and the shared lightbox.
+// Built from the projects collection, so new photos added in /admin appear here automatically.
+import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHero from '../components/PageHero.astro';
-import PlaceholderImage from '../components/PlaceholderImage.astro';
+import PageHeader from '../components/PageHeader.astro';
+import JustifiedGallery from '../components/JustifiedGallery.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { getProjectPhotos } from '../lib/projectPhotos';
 
 const page = await getEntry('pages', 'gallery');
 if (!page)
   throw new Error('Missing "gallery" entry in src/content/pages/pages.json');
 const { heroTitle, heroText } = page.data;
 
-// PLACEHOLDER tiles: once the client uploads project photos, build this grid from the projects collection.
-const tiles = Array.from({ length: 6 }, (_, i) => `Placeholder photo ${i + 1}`);
+const projects = (await getCollection('projects', (p) => !p.data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const groups = (
+  await Promise.all(
+    projects.map(async (p) => ({
+      project: p,
+      photos: await getProjectPhotos(p),
+    })),
+  )
+).filter((g) => g.photos.length > 0);
+
+const total = groups.reduce((n, g) => n + g.photos.length, 0);
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const shareImage = groups[0]?.photos[0]?.img;
 ---
 
-<BaseLayout title={heroTitle} description={heroText}>
-  <PageHero title={heroTitle} text={heroText} />
-  <section
-    class="mx-auto max-w-6xl px-4 pt-14 sm:px-6 sm:pt-20"
-    aria-label="Project photos"
-  >
-    <ul class="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-      {
-        tiles.map((label) => (
-          <li>
-            <PlaceholderImage label={label} />
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+<BaseLayout
+  title={heroTitle}
+  description={heroText}
+  image={shareImage}
+  imageAlt={shareImage ? groups[0].photos[0].alt : undefined}
+>
+  <PageHeader title={heroTitle} text={heroText}>
+    {
+      total > 0 && (
+        <p class="meta mt-6">
+          {plural(total, 'photograph')} · {plural(groups.length, 'project')}
+        </p>
+      )
+    }
+  </PageHeader>
+
+  {
+    groups.length === 0 ? (
+      <p class="mx-auto max-w-6xl px-4 pt-14 text-[var(--color-ink-muted)] sm:px-6 sm:pt-20">
+        Project photos are coming soon.
+      </p>
+    ) : (
+      <>
+        {/* Filters need JavaScript, so the bar stays hidden until the script reveals it. */}
+        <div class="filter-bar" data-gallery-filters hidden>
+          <div
+            class="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 py-3 sm:px-6"
+            role="group"
+            aria-label="Show photos from"
+          >
+            <button
+              type="button"
+              class="chip"
+              data-filter="all"
+              aria-pressed="true"
+            >
+              All <span class="chip__count">{total}</span>
+            </button>
+            {groups.map(({ project, photos }) => (
+              <button
+                type="button"
+                class="chip"
+                data-filter={project.id}
+                aria-pressed="false"
+              >
+                {project.data.title}{' '}
+                <span class="chip__count">{photos.length}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div id="gallery-chapters" class="pb-4">
+          {groups.map(({ project, photos }, i) => {
+            const { title, area, location, year, category } = project.data;
+            const headingId = `gallery-${project.id}`;
+            const place = area ? `${area}, ${location}` : location;
+            return (
+              <section
+                class="chapter mx-auto grid max-w-6xl gap-6 px-4 pt-14 sm:px-6 sm:pt-20 md:grid-cols-12 md:gap-10"
+                aria-labelledby={headingId}
+                data-chapter={project.id}
+              >
+                <div class="md:col-span-3">
+                  <div data-reveal class="chapter__caption">
+                    <p class="chapter__number" aria-hidden="true">
+                      {String(i + 1).padStart(2, '0')}
+                    </p>
+                    <h2
+                      id={headingId}
+                      class="mt-2 font-serif text-[clamp(1.75rem,3vw,2.25rem)] leading-tight"
+                    >
+                      {title}
+                    </h2>
+                    <p class="meta mt-3">{place}</p>
+                    <p class="meta">
+                      {category} · {year} · {plural(photos.length, 'photo')}
+                    </p>
+                    <a
+                      href={`/projects/${project.id}/`}
+                      class="chapter__link mt-5 inline-block"
+                    >
+                      View project<span aria-hidden="true"> →</span>
+                      <span class="sr-only">: {title}</span>
+                    </a>
+                  </div>
+                </div>
+                <div data-reveal class="md:col-span-9">
+                  <JustifiedGallery
+                    photos={photos}
+                    caption={title}
+                    featureFirst
+                  />
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      </>
+    )
+  }
+
+  <Lightbox />
 </BaseLayout>
+
+<script>
+  // Project filter: shows one chapter at a time and keeps the choice in the URL hash (shareable, back-button friendly).
+  const bar = document.querySelector<HTMLElement>('[data-gallery-filters]');
+  const chips = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-filter]'),
+  );
+  const chapters = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-chapter]'),
+  );
+  if (bar && chapters.length > 1) {
+    bar.hidden = false;
+    const ids = new Set(chapters.map((c) => c.dataset.chapter));
+    const apply = (id: string) => {
+      const active = ids.has(id) ? id : 'all';
+      chips.forEach((c) =>
+        c.setAttribute('aria-pressed', String(c.dataset.filter === active)),
+      );
+      chapters.forEach((c) => {
+        c.hidden = active !== 'all' && c.dataset.chapter !== active;
+      });
+    };
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        const id = chip.dataset.filter!;
+        history.replaceState(
+          null,
+          '',
+          id === 'all' ? location.pathname : `#${id}`,
+        );
+        apply(id);
+        // Bring the photos into view if the visitor has scrolled past them.
+        const top = document.querySelector<HTMLElement>('#gallery-chapters')!;
+        if (top.getBoundingClientRect().top < 0) top.scrollIntoView();
+      }),
+    );
+    apply(decodeURIComponent(location.hash.slice(1)));
+    window.addEventListener('hashchange', () =>
+      apply(decodeURIComponent(location.hash.slice(1))),
+    );
+  }
+</script>
+
+<style>
+  .meta {
+    font-size: 0.875rem;
+    color: var(--color-ink-muted);
+  }
+  .filter-bar {
+    position: sticky;
+    top: 4.5rem; /* below the sticky site header */
+    z-index: 40;
+    margin-top: 2.5rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .filter-bar[hidden] {
+    display: none;
+  }
+  .chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-card);
+    color: var(--color-ink);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  .chip:hover {
+    background: var(--color-hover-tint);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-surface);
+  }
+  .chip:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .chip__count {
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
+  }
+  #gallery-chapters {
+    scroll-margin-top: 9rem; /* site header + filter bar */
+  }
+  .chapter[hidden] {
+    display: none;
+  }
+  .chapter + .chapter {
+    margin-top: 2rem;
+  }
+  .chapter__caption {
+    border-top: 2px solid var(--color-accent-brown);
+    padding-top: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .chapter__caption {
+      position: sticky;
+      top: 10rem; /* site header + filter bar + breathing room */
+    }
+  }
+  .chapter__number {
+    font-family: var(--font-serif);
+    font-size: 3rem;
+    line-height: 1;
+    color: var(
+      --color-accent-brown
+    ); /* large text: brown passes at this size */
+  }
+  .chapter__link {
+    font-size: 0.875rem;
+    color: var(--color-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .chapter__link:hover {
+    color: var(--color-ink);
+  }
+  .chapter__link:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+</style>

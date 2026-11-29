@@ -1,0 +1,22 @@
+---
+// Shown after the contact form is sent (Web3Forms redirects here). Kept out of search results and the sitemap.
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+
+const page = await getEntry('pages', 'thank-you');
+if (!page)
+  throw new Error('Missing "thank-you" entry in src/content/pages/pages.json');
+const { heroTitle, heroText } = page.data;
+---
+
+<BaseLayout title={heroTitle} description={heroText} noindex>
+  <PageHeader title={heroTitle} text={heroText}>
+    <p class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+      <a href="/projects/" class="underline underline-offset-4">
+        Explore our projects
+      </a>
+      <a href="/" class="underline underline-offset-4">Back to home</a>
+    </p>
+  </PageHeader>
+</BaseLayout>

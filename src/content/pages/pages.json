@@ -1,7 +1,215 @@
 {
   "home": {
-    "heroTitle": "Let's Bring Life to your Spaces.",
-    "heroText": "Nest Weavers is a Hyderabad-based interior design and execution partner. One coordinated team, from planning through handover."
+    "heroTitle": "Weaving Spaces, Creating Stories.",
+    "heroText": "Nest Weavers is an interior design and execution partner. One coordinated team, from planning through handover.",
+    "heroImage": "../../assets/uploads/villa-01-05.jpg",
+    "heroImageAlt": "Living room in Villa 01 with a stone feature wall, a carved wooden door and a coffered ceiling"
+  },
+  "projects": {
+    "heroTitle": "Projects",
+    "heroText": "Villas and homes we have designed and delivered across Hyderabad."
+  },
+  "nri-homeowners": {
+    "heroTitle": "Thousands of Miles Away. One Team You Can Trust.",
+    "heroText": "Your dream home in India, designed and delivered by Nest Weavers. Premium turnkey interior design and execution for NRIs, in Hyderabad, Visakhapatnam and other major Indian cities.",
+    "heroImage": "../../assets/uploads/villa-01-08.jpg",
+    "heroImageAlt": "Balcony in Villa 01 with a traditional wooden swing in front of a terracotta jaali screen",
+    "sections": [
+      {
+        "heading": "A home in India, even when you're miles away",
+        "intro": "Your property in India is more than an investment. It is a place for family, memories, celebrations and coming home. But executing interiors while living overseas raises real questions:",
+        "style": "statements",
+        "items": [
+          {
+            "title": "Who will coordinate with contractors and vendors?"
+          },
+          {
+            "title": "How can you monitor the quality of work from abroad?"
+          },
+          {
+            "title": "Will the project stay within the agreed budget?"
+          },
+          {
+            "title": "Who will handle unexpected site issues?"
+          },
+          {
+            "title": "How can you be sure the finished home matches the approved designs?"
+          }
+        ]
+      },
+      {
+        "heading": "Everything your home needs. One responsible team.",
+        "intro": "We understand these concerns. Our structured approach manages every stage, from first consultation to final handover, with clear communication and accountability, bringing design, coordination, procurement and execution together under one roof.",
+        "style": "columns",
+        "items": [
+          {
+            "title": "Interior design & space planning",
+            "text": "Thoughtfully designed spaces, detailed layouts, 3D visualisations, material selections and technical drawings tailored to your lifestyle."
+          },
+          {
+            "title": "Complete turnkey interiors",
+            "text": "From civil modifications and ceiling works to custom furniture, kitchens, wardrobes, lighting, finishes and final styling."
+          },
+          {
+            "title": "Project management & site supervision",
+            "text": "Professional coordination of trades, vendors, materials, execution schedules and quality checks."
+          },
+          {
+            "title": "Final handover & home readiness",
+            "text": "Detailed inspections, snag rectification, deep cleaning and handover of your completed interiors."
+          }
+        ]
+      },
+      {
+        "heading": "Complete project visibility, wherever you are",
+        "intro": "Distance should never mean uncertainty. A structured communication and approval process keeps you involved in every important decision, without having to manage the site yourself.",
+        "style": "band",
+        "items": [
+          {
+            "title": "Regular site progress photographs and videos"
+          },
+          {
+            "title": "Virtual meetings and design discussions"
+          },
+          {
+            "title": "Drawings, layouts and material selections shared digitally"
+          },
+          {
+            "title": "Approval-based execution at key project milestones"
+          },
+          {
+            "title": "Transparent quotations and a documented scope of work"
+          },
+          {
+            "title": "Updates on progress, timelines and important site developments"
+          },
+          {
+            "title": "A dedicated point of contact for project coordination"
+          }
+        ]
+      },
+      {
+        "heading": "Homes we take care of",
+        "intro": "Whatever brings you back to your home in India, we plan the scope around it.",
+        "style": "columns",
+        "items": [
+          {
+            "title": "New villas",
+            "text": "Complete turnkey interiors for NRIs building a new villa."
+          },
+          {
+            "title": "Premium apartments",
+            "text": "Interior design and execution for apartments you own in India."
+          },
+          {
+            "title": "Ancestral homes",
+            "text": "Renovation and modernisation of the family home."
+          },
+          {
+            "title": "Ready for your visit",
+            "text": "Complete home readiness before you and your family arrive."
+          }
+        ]
+      },
+      {
+        "heading": "From your first call to your dream home",
+        "intro": "A process designed to keep your interior journey simple, organised and convenient, even when you are overseas.",
+        "style": "timeline",
+        "items": [
+          {
+            "title": "Virtual consultation",
+            "text": "An online meeting to understand your requirements, property, design preferences, budget and expected completion timeline."
+          },
+          {
+            "title": "Site assessment & design development",
+            "text": "Our team assesses the property and develops layouts, concepts and detailed design proposals."
+          },
+          {
+            "title": "Design finalisation & detailed quotation",
+            "text": "You receive the proposed designs, material specifications, scope of work and a detailed quotation for approval."
+          },
+          {
+            "title": "Project execution",
+            "text": "Once approved, we coordinate procurement, vendors, site activities and execution according to the agreed scope."
+          },
+          {
+            "title": "Progress monitoring & updates",
+            "text": "Regular updates, photographs and videos, with opportunities to review and approve key decisions remotely."
+          },
+          {
+            "title": "Quality inspection & final handover",
+            "text": "Final inspections, snag rectification and deep cleaning before we hand over your finished home."
+          }
+        ]
+      },
+      {
+        "heading": "Why entrust your Indian home to Nest Weavers?",
+        "intro": "A successful interior project is built on more than beautiful designs. It takes planning, precision, responsible execution and trust.",
+        "style": "rows",
+        "items": [
+          {
+            "title": "One point of responsibility",
+            "text": "A coordinated team managing every aspect of your interior project."
+          },
+          {
+            "title": "Design meets execution",
+            "text": "Our focus is making sure the approved design translates into the finished space."
+          },
+          {
+            "title": "Transparent project management",
+            "text": "Clear quotations, defined scopes, documented approvals and regular communication."
+          },
+          {
+            "title": "Quality-focused execution",
+            "text": "Attention to materials, workmanship, detailing and finishing at every stage."
+          },
+          {
+            "title": "A personalised approach",
+            "text": "Every home designed around your family's lifestyle, preferences and aspirations."
+          }
+        ]
+      },
+      {
+        "heading": "Questions NRI homeowners often ask",
+        "style": "faq",
+        "items": [
+          {
+            "title": "Can I execute my entire interior project while living abroad?",
+            "text": "Yes. Virtual consultations, digital drawings, online approvals, regular progress updates and site supervision make remote coordination possible."
+          },
+          {
+            "title": "Do I need to visit India during the project?",
+            "text": "Not for every stage. Many discussions, selections and approvals can be handled virtually. Site visits can be planned around important milestones when required."
+          },
+          {
+            "title": "How will I monitor the quality of work?",
+            "text": "We share progress photographs, videos and updates at important execution stages, and our team coordinates site inspections and quality checks."
+          },
+          {
+            "title": "How do you manage project budgets?",
+            "text": "You receive a detailed quotation with a defined scope and specifications. Any changes or additions are discussed and approved before they are executed."
+          },
+          {
+            "title": "Can you work with my architect or builder?",
+            "text": "Yes. We coordinate with your architect, builder and other appointed professionals to align the interiors with the overall project."
+          },
+          {
+            "title": "Which cities do you serve?",
+            "text": "Primarily Hyderabad and Visakhapatnam, and we take on suitable residential projects in other major Indian cities."
+          },
+          {
+            "title": "Can you design my home in my preferred international style?",
+            "text": "Absolutely. We work around your preferences, lifestyle, references and functional requirements to create a home that reflects your vision."
+          }
+        ]
+      },
+      {
+        "heading": "Your home is waiting in India. Let's bring it to life.",
+        "intro": "Whether you are planning a new villa, renovating your family home or furnishing an apartment for your next visit, Nest Weavers is here to make the journey seamless. Let distance never come between you and the home you've always envisioned.",
+        "style": "closing",
+        "items": []
+      }
+    ]
   },
   "why-us": {
     "heroTitle": "Why Us",
@@ -9,7 +217,7 @@
     "sections": [
       {
         "heading": "What you can expect",
-        "style": "cards",
+        "style": "rows",
         "items": [
           {
             "title": "One coordinated team",
@@ -36,7 +244,7 @@
       {
         "heading": "How we work",
         "intro": "A practical process keeps the project moving. The exact sequence and deliverables are confirmed in your project proposal and agreement.",
-        "style": "steps",
+        "style": "timeline",
         "items": [
           {
             "title": "Discovery & brief",
@@ -67,7 +275,7 @@
       {
         "heading": "Confidence comes from what is documented",
         "intro": "Trust should not depend on verbal assurances. Before work begins, we aim to establish a clear record of decisions and responsibilities.",
-        "style": "cards",
+        "style": "columns",
         "items": [
           {
             "title": "Project scope",
@@ -93,8 +301,8 @@
       },
       {
         "heading": "For NRIs and overseas homeowners",
-        "intro": "Being overseas should not mean being disconnected from your home project. We are a Hyderabad-based interior design and execution partner for homeowners who want one coordinated team from planning through handover.",
-        "style": "cards",
+        "intro": "Being overseas should not mean being disconnected from your home project. We are an interior design and execution partner for homeowners who want one coordinated team from planning through handover.",
+        "style": "band",
         "items": [
           {
             "title": "Video consultation",
@@ -118,7 +326,7 @@
     "sections": [
       {
         "heading": "Who we work with",
-        "style": "cards",
+        "style": "columns",
         "items": [
           {
             "title": "Premium apartments",
@@ -133,12 +341,12 @@
       {
         "heading": "Spaces we can bring together",
         "intro": "The final scope is tailored to your property. Depending on the agreed package, project requirements and site conditions, services may include:",
-        "style": "list",
+        "style": "rows",
         "items": []
       },
       {
         "heading": "Design & planning",
-        "style": "list",
+        "style": "statements",
         "items": [
           {
             "title": "Space planning and layouts"
@@ -159,7 +367,7 @@
       },
       {
         "heading": "Interior execution",
-        "style": "list",
+        "style": "band",
         "items": [
           {
             "title": "Modular kitchen and storage"
@@ -184,7 +392,7 @@
       {
         "heading": "Not a one-size-fits-all package",
         "intro": "We first understand the property and your priorities. Then we define what is included, what is excluded, which items are client-supplied, and what requires specialist vendors or separate approvals. This avoids vague promises and makes the budget easier to manage.",
-        "style": "list",
+        "style": "closing",
         "items": []
       }
     ]
@@ -200,7 +408,7 @@
       {
         "heading": "Before we talk",
         "intro": "To help us prepare for your consultation, keep these ready if available:",
-        "style": "list",
+        "style": "band",
         "items": [
           {
             "title": "Floor plan"
@@ -222,9 +430,59 @@
       {
         "heading": "Good to know",
         "intro": "Final scope, price, schedule and responsibilities are confirmed in a written proposal and agreement.",
-        "style": "list",
+        "style": "rows",
         "items": []
       }
+    ],
+    "enquiryFields": [
+      {
+        "label": "Where are you currently based?",
+        "options": [
+          "India",
+          "USA",
+          "UK",
+          "UAE",
+          "Australia",
+          "Canada",
+          "Singapore",
+          "Other"
+        ]
+      },
+      {
+        "label": "Where is your property?",
+        "options": ["Hyderabad", "Visakhapatnam", "Other Indian city"]
+      },
+      {
+        "label": "Property type",
+        "options": [
+          "Independent villa",
+          "Luxury apartment",
+          "Penthouse",
+          "Renovation project"
+        ]
+      },
+      {
+        "label": "Current property status",
+        "options": [
+          "Construction completed",
+          "Under construction",
+          "Planning stage",
+          "Existing home renovation"
+        ]
+      },
+      {
+        "label": "Estimated interior budget",
+        "options": [
+          "₹30 lakh – ₹50 lakh",
+          "₹50 lakh – ₹80 lakh",
+          "₹80 lakh – ₹1 crore",
+          "Above ₹1 crore"
+        ]
+      }
     ]
+  },
+  "thank-you": {
+    "heroTitle": "Thank you",
+    "heroText": "Your message has reached us. We will get back to you soon to arrange a conversation."
   }
 }

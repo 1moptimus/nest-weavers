@@ -1,0 +1,27 @@
+---
+// Compact, left-aligned page header for pages without a photo hero: the brand-brown rule (the same "thread" that tops
+// the photo-hero panel and closing sections), the title and the intro. Optional children render below the intro.
+interface Props {
+  title: string;
+  text: string;
+}
+
+const { title, text } = Astro.props;
+---
+
+<header class="mx-auto max-w-6xl px-4 pt-14 sm:px-6 sm:pt-20">
+  <div
+    data-reveal
+    class="max-w-[46rem] border-t-2 border-[var(--color-accent-brown)] pt-8"
+  >
+    <h1
+      class="font-serif text-[clamp(2.75rem,6.5vw,4.75rem)] leading-[1.03] tracking-[-0.015em] text-balance"
+    >
+      {title}
+    </h1>
+    <p class="mt-5 max-w-[38rem] text-lg leading-relaxed text-pretty">
+      {text}
+    </p>
+    <slot />
+  </div>
+</header>

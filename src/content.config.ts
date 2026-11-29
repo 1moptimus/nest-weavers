@@ -12,7 +12,10 @@ const projects = defineCollection({
       summary: z.string(),
       location: z.string(),
       area: z.string().optional(), // neighbourhood shown on the map card, e.g. "Jubilee Hills"
-      coordinates: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }),
+      coordinates: z.object({
+        lat: z.number().min(-90).max(90),
+        lng: z.number().min(-180).max(180),
+      }),
       year: z.number().int(),
       category: z.string(),
       cover: image().optional(),
@@ -30,17 +33,50 @@ const projects = defineCollection({
 const pageSection = z.object({
   heading: z.string(),
   intro: z.string().optional(),
-  style: z.enum(['cards', 'steps', 'list']).default('cards'),
-  items: z.array(z.object({ title: z.string(), text: z.string().optional() })).default([]),
+  style: z
+    .enum([
+      'cards',
+      'steps',
+      'list',
+      'statements',
+      'columns',
+      'rows',
+      'band',
+      'timeline',
+      'faq',
+      'closing',
+    ])
+    .default('cards'),
+  items: z
+    .array(z.object({ title: z.string(), text: z.string().optional() }))
+    .default([]),
 });
 
 const pages = defineCollection({
   loader: file('./src/content/pages/pages.json'),
-  schema: z.object({
-    heroTitle: z.string(),
-    heroText: z.string(),
-    sections: z.array(pageSection).default([]),
-  }),
+  schema: ({ image }) =>
+    z
+      .object({
+        heroTitle: z.string(),
+        heroText: z.string(),
+        // Optional hero photo (used by the home page). Path is relative to pages.json.
+        heroImage: image().optional(),
+        heroImageAlt: z.string().optional(),
+        sections: z.array(pageSection).default([]),
+        // Optional dropdowns on a form (used by the contact page). The label is also the field name in the enquiry email.
+        enquiryFields: z
+          .array(
+            z.object({
+              label: z.string().min(1),
+              options: z.array(z.string().min(1)).min(1),
+            }),
+          )
+          .default([]),
+      })
+      .refine((d) => !d.heroImage || !!d.heroImageAlt?.trim(), {
+        message: 'heroImageAlt is required when heroImage is set',
+        path: ['heroImageAlt'],
+      }),
 });
 
 export const collections = { projects, pages };

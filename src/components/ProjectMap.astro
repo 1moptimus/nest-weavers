@@ -308,7 +308,7 @@ const landmarkLabels = landmarks
     border: 3px solid var(--color-pin-ring);
     box-shadow:
       0 0 0 2px var(--color-pin-outline),
-      0 4px 12px rgb(0 0 0 / 0.45);
+      var(--shadow-marker);
     transition: transform 0.2s;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -365,7 +365,7 @@ const landmarkLabels = landmarks
     border: 3px solid var(--color-surface);
     box-shadow:
       0 0 0 2px var(--color-ink),
-      0 4px 12px rgb(0 0 0 / 0.4);
+      var(--shadow-marker);
     transition: transform 0.2s;
   }
   .office-pin__badge :global(.map-icon) {
@@ -403,7 +403,7 @@ const landmarkLabels = landmarks
     background: var(--color-card);
     color: var(--color-ink);
     border-radius: 0.5rem;
-    box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
+    box-shadow: var(--shadow-popover);
     display: none;
     font-size: 0.875rem;
     text-align: left;
@@ -436,7 +436,7 @@ const landmarkLabels = landmarks
     color: var(--color-ink);
   }
   .collage-dialog::backdrop {
-    background: rgb(0 0 0 / 0.7);
+    background: var(--color-scrim);
   }
   .collage-dialog__head {
     display: flex;

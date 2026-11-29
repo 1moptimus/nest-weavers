@@ -1,0 +1,190 @@
+---
+// Photo hero: a full-width project photo with the page title on a solid panel that overlaps its lower-left edge.
+// The panel uses the page surface colour, so text contrast never depends on the photo.
+// Optional children (e.g. call-to-action links) render below the intro text; slot="before" renders above the title.
+import { Image } from 'astro:assets';
+
+interface Props {
+  image: ImageMetadata;
+  /** Meaningful description of the photo. */
+  alt: string;
+  title: string;
+  text: string;
+  /** CSS object-position for the crop, e.g. "70% 50%". */
+  focus?: string;
+  /** Play the one-off load sequence (home page only). */
+  intro?: boolean;
+}
+
+const {
+  image,
+  alt,
+  title,
+  text,
+  focus = '50% 50%',
+  intro = false,
+} = Astro.props;
+---
+
+<header class:list={['photo-hero', { 'photo-hero--intro': intro }]}>
+  <div class="photo-hero__media">
+    <div class="photo-hero__drift">
+      <Image
+        src={image}
+        alt={alt}
+        widths={[640, 960, 1280, 1920, 2400]}
+        sizes="100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="photo-hero__img"
+        style={`object-position: ${focus}`}
+      />
+    </div>
+  </div>
+  <div class="photo-hero__wrap">
+    <div class="photo-hero__panel">
+      <slot name="before" />
+      <h1
+        class:list={[
+          'photo-hero__title',
+          { 'photo-hero__title--long': title.length > 34 },
+        ]}
+      >
+        {title}
+      </h1>
+      <p class="photo-hero__text">{text}</p>
+      <slot />
+    </div>
+  </div>
+</header>
+
+<style>
+  .photo-hero {
+    position: relative;
+  }
+  .photo-hero__media {
+    height: clamp(20rem, 58svh, 36rem);
+    overflow: hidden;
+    background: var(--color-hero-bg);
+  }
+  .photo-hero__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .photo-hero__wrap {
+    position: relative;
+    max-width: 72rem;
+    margin: -4rem auto 0;
+    padding-inline: 1rem;
+  }
+  /*
+   * The panel reaches left past the page column by --bleed and is padded by the same amount,
+   * so the title lines up with the content below. --bleed never exceeds the space left of the column.
+   */
+  .photo-hero__panel {
+    --bleed: 1rem;
+    max-width: calc(40rem + var(--bleed));
+    margin-left: calc(-1 * var(--bleed));
+    padding: 1.75rem 1.5rem 0.5rem var(--bleed);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border-top: 2px solid var(--color-accent-brown);
+  }
+  .photo-hero__title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.5rem, 6.2vw, 5rem);
+    font-weight: 400;
+    line-height: 1.03;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  /* Long titles (e.g. a full sentence) step down a size so the panel stays compact. */
+  .photo-hero__title--long {
+    font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+    line-height: 1.06;
+  }
+  .photo-hero__text {
+    max-width: 33rem;
+    margin-top: 1.25rem;
+    font-size: clamp(1rem, 1.5vw, 1.125rem);
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+  @media (min-width: 768px) {
+    .photo-hero__media {
+      height: clamp(30rem, 80svh, 52rem);
+    }
+    .photo-hero__wrap {
+      margin-top: -13rem;
+      padding-inline: 1.5rem;
+    }
+    .photo-hero__panel {
+      --bleed: clamp(1.5rem, (100vw - 72rem) / 2 + 1.5rem, 3rem);
+      padding: 2.75rem 3rem 0.75rem var(--bleed);
+    }
+  }
+
+  /* One load moment, home page only: the photo settles into place, then the panel rises over it. */
+  @media (prefers-reduced-motion: no-preference) {
+    .photo-hero--intro .photo-hero__img {
+      animation: photo-settle 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .photo-hero--intro .photo-hero__panel {
+      animation: panel-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s both;
+    }
+    /* Hold the intro while the page loader covers it, so it plays as the page is revealed. */
+    :global(html.loader:not(.loader-done)) .photo-hero--intro .photo-hero__img,
+    :global(html.loader:not(.loader-done))
+      .photo-hero--intro
+      .photo-hero__panel {
+      animation-play-state: paused;
+    }
+  }
+  /* Parallax: as the page scrolls, the photo drifts down inside its frame, so it moves slower than the page.
+     The photo is taller than the frame by the drift distance, so no edge ever shows. The timeline sits in its own,
+     more specific rule: in one rule the CSS minifier folds it into the `animation` shorthand, which browsers reject. */
+  .photo-hero__drift {
+    height: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll(root)) {
+      .photo-hero__drift {
+        height: calc(100% + 14svh);
+        animation: hero-drift linear both;
+      }
+      .photo-hero__media .photo-hero__drift {
+        /* root: the frame's overflow:hidden makes it a scroll container, which scroll() would pick instead. */
+        animation-timeline: scroll(root);
+        animation-range: 0 80svh;
+      }
+    }
+  }
+  @keyframes hero-drift {
+    from {
+      translate: 0 -14svh;
+    }
+    to {
+      translate: 0 0;
+    }
+  }
+  @keyframes photo-settle {
+    from {
+      transform: scale(1.06);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes panel-rise {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

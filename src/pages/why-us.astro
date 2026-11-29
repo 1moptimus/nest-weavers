@@ -1,7 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHero from '../components/PageHero.astro';
+import PageHeader from '../components/PageHeader.astro';
 import PageSections from '../components/PageSections.astro';
 
 const page = await getEntry('pages', 'why-us');
@@ -11,6 +11,11 @@ const { heroTitle, heroText, sections } = page.data;
 ---
 
 <BaseLayout title={heroTitle} description={heroText}>
-  <PageHero title={heroTitle} text={heroText} />
+  <PageHeader title={heroTitle} text={heroText} />
   <PageSections sections={sections} />
+  <p class="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+    <a href="/nri-homeowners/" class="underline underline-offset-4">
+      Living overseas? See how we work with NRI homeowners
+    </a>
+  </p>
 </BaseLayout>

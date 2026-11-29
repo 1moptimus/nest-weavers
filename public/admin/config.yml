@@ -2,8 +2,8 @@
 # Keep field names identical to the Zod schema; a mismatch means content will fail the build.
 backend:
   name: github
-  repo: OWNER/REPO # TODO: replace with the real GitHub repo (e.g. nest-weavers/website)
-  branch: main
+  repo: 1moptimus/nest-weavers
+  branch: main # production branch: Cloudflare Pages must build from this branch
   base_url: https://nestweavers.com # OAuth proxy host (Cloudflare Pages Functions)
   auth_endpoint: api/auth
 
@@ -71,6 +71,66 @@ collections:
             fields:
               - { label: Page title, name: heroTitle, widget: string }
               - { label: Intro text, name: heroText, widget: text }
+              - label: Hero photo
+                name: heroImage
+                widget: image
+                required: false
+                media_folder: /src/assets/uploads
+                public_folder: ../../assets/uploads
+                hint: "Large photo at the top of the home page. Landscape, at least 2400px wide. If empty, the first project's cover is used."
+              - { label: Hero photo description, name: heroImageAlt, widget: string, required: false, hint: "Required if you set a hero photo. Describe what the photo shows, e.g. 'Living room with a stone feature wall'." }
+          - name: projects
+            label: Projects
+            widget: object
+            fields:
+              - { label: Page title, name: heroTitle, widget: string }
+              - { label: Intro text, name: heroText, widget: text }
+          - name: nri-homeowners
+            label: For NRIs
+            widget: object
+            fields:
+              - { label: Page title, name: heroTitle, widget: string }
+              - { label: Intro text, name: heroText, widget: text }
+              - label: Hero photo
+                name: heroImage
+                widget: image
+                required: false
+                media_folder: /src/assets/uploads
+                public_folder: ../../assets/uploads
+                hint: "Large photo at the top of the page. Landscape, at least 2400px wide. If empty, the page uses the patterned header."
+              - { label: Hero photo description, name: heroImageAlt, widget: string, required: false, hint: "Required if you set a hero photo. Describe what the photo shows." }
+              - label: Content sections
+                name: sections
+                widget: list
+                required: false
+                summary: "{{fields.heading}}"
+                hint: "Blocks of content shown under the intro. Add, remove or reorder them."
+                fields:
+                  - { label: Heading, name: heading, widget: string }
+                  - { label: Intro text, name: intro, widget: text, required: false }
+                  - label: Layout
+                    name: style
+                    widget: select
+                    options:
+                      - { label: Cards, value: cards }
+                      - { label: Numbered steps, value: steps }
+                      - { label: Bullet list, value: list }
+                      - { label: Large statements (short lines, no text), value: statements }
+                      - { label: Columns (title and text side by side), value: columns }
+                      - { label: Rows (title left, text right), value: rows }
+                      - { label: Highlighted band (checklist on the pattern), value: band }
+                      - { label: Timeline (numbered stages), value: timeline }
+                      - { label: Questions and answers (expandable), value: faq }
+                      - { label: Closing message (with consultation button), value: closing }
+                    default: cards
+                  - label: Items
+                    name: items
+                    widget: list
+                    required: false
+                    summary: "{{fields.title}}"
+                    fields:
+                      - { label: Title, name: title, widget: string }
+                      - { label: Text, name: text, widget: text, required: false }
           - name: why-us
             label: Why Us
             widget: object
@@ -93,6 +153,13 @@ collections:
                       - { label: Cards, value: cards }
                       - { label: Numbered steps, value: steps }
                       - { label: Bullet list, value: list }
+                      - { label: Large statements (short lines, no text), value: statements }
+                      - { label: Columns (title and text side by side), value: columns }
+                      - { label: Rows (title left, text right), value: rows }
+                      - { label: Highlighted band (checklist on the pattern), value: band }
+                      - { label: Timeline (numbered stages), value: timeline }
+                      - { label: Questions and answers (expandable), value: faq }
+                      - { label: Closing message (with consultation button), value: closing }
                     default: cards
                   - label: Items
                     name: items
@@ -124,6 +191,13 @@ collections:
                       - { label: Cards, value: cards }
                       - { label: Numbered steps, value: steps }
                       - { label: Bullet list, value: list }
+                      - { label: Large statements (short lines, no text), value: statements }
+                      - { label: Columns (title and text side by side), value: columns }
+                      - { label: Rows (title left, text right), value: rows }
+                      - { label: Highlighted band (checklist on the pattern), value: band }
+                      - { label: Timeline (numbered stages), value: timeline }
+                      - { label: Questions and answers (expandable), value: faq }
+                      - { label: Closing message (with consultation button), value: closing }
                     default: cards
                   - label: Items
                     name: items
@@ -161,6 +235,13 @@ collections:
                       - { label: Cards, value: cards }
                       - { label: Numbered steps, value: steps }
                       - { label: Bullet list, value: list }
+                      - { label: Large statements (short lines, no text), value: statements }
+                      - { label: Columns (title and text side by side), value: columns }
+                      - { label: Rows (title left, text right), value: rows }
+                      - { label: Highlighted band (checklist on the pattern), value: band }
+                      - { label: Timeline (numbered stages), value: timeline }
+                      - { label: Questions and answers (expandable), value: faq }
+                      - { label: Closing message (with consultation button), value: closing }
                     default: cards
                   - label: Items
                     name: items
@@ -170,3 +251,18 @@ collections:
                     fields:
                       - { label: Title, name: title, widget: string }
                       - { label: Text, name: text, widget: text, required: false }
+              - label: Form dropdowns
+                name: enquiryFields
+                widget: list
+                required: false
+                summary: "{{fields.label}}"
+                hint: "Optional questions on the contact form, e.g. property type or budget. Each answer appears in the enquiry email under its question."
+                fields:
+                  - { label: Question, name: label, widget: string }
+                  - { label: Choices, name: options, widget: list, field: { label: Choice, name: option, widget: string } }
+          - name: thank-you
+            label: Thank-you page (after the contact form)
+            widget: object
+            fields:
+              - { label: Page title, name: heroTitle, widget: string }
+              - { label: Intro text, name: heroText, widget: text }

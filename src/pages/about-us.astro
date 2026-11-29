@@ -1,7 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHero from '../components/PageHero.astro';
+import PageHeader from '../components/PageHeader.astro';
 import PageSections from '../components/PageSections.astro';
 import PlaceholderImage from '../components/PlaceholderImage.astro';
 
@@ -12,7 +12,7 @@ const { heroTitle, heroText, sections } = page.data;
 ---
 
 <BaseLayout title={heroTitle} description={heroText}>
-  <PageHero title={heroTitle} text={heroText} />
+  <PageHeader title={heroTitle} text={heroText} />
   <section
     class="mx-auto grid max-w-6xl gap-8 px-4 pt-14 sm:px-6 sm:pt-20 md:grid-cols-2 md:items-center md:gap-12"
   >
@@ -21,7 +21,11 @@ const { heroTitle, heroText, sections } = page.data;
       aspect="aspect-[4/5]"
     />
     <div class="space-y-4">
-      <h2 class="font-serif text-2xl sm:text-3xl">Placeholder: our story</h2>
+      <h2
+        class="font-serif text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.08] tracking-[-0.01em] text-balance"
+      >
+        Placeholder: our story
+      </h2>
       <p>
         Placeholder paragraph. The client will supply the story of how Nest
         Weavers began, what the studio believes in, and how the team works with

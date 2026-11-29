@@ -1,0 +1,6 @@
+# Cloudflare Pages response headers (https://developers.cloudflare.com/pages/configuration/headers/).
+# Draft review: keep the *.pages.dev address out of search engines, so placeholder copy is never indexed and never
+# competes with nestweavers.com. Only the pages.dev host matches; the custom domain stays indexable.
+# (Preview deployments, <hash>.<project>.pages.dev, are already noindexed by Cloudflare.)
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex

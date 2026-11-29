@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import logo from '../assets/brand/logo.png';
-import logoNegative from '../assets/brand/logo-negative.png';
 import SocialIcon from './SocialIcon.astro';
 import { NAV, SOCIAL } from '../lib/site.js';
 
@@ -15,17 +14,7 @@ const isActive = (href: string) => path === href;
   <div class="site-header__bar">
     <a href="/" class="site-header__logo">
       <Image
-        class="logo--light"
         src={logo}
-        width={104}
-        densities={[1, 2]}
-        format="webp"
-        alt="Nest Weavers Interiors"
-        loading="eager"
-      />
-      <Image
-        class="logo--dark"
-        src={logoNegative}
         width={104}
         densities={[1, 2]}
         format="webp"
@@ -69,47 +58,6 @@ const isActive = (href: string) => path === href;
     </ul>
 
     <div class="site-header__tools">
-      <button
-        type="button"
-        id="theme-toggle"
-        class="site-header__icon-btn"
-        aria-pressed="false"
-      >
-        <span class="sr-only">Dark mode</span>
-        <svg
-          class="icon-moon"
-          viewBox="0 0 24 24"
-          width="22"
-          height="22"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path>
-        </svg>
-        <svg
-          class="icon-sun"
-          viewBox="0 0 24 24"
-          width="22"
-          height="22"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <circle cx="12" cy="12" r="4"></circle>
-          <path
-            d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"
-          ></path>
-        </svg>
-      </button>
       <button
         type="button"
         id="menu-toggle"
@@ -188,34 +136,8 @@ const isActive = (href: string) => path === href;
       toggle?.focus();
     }
   });
-  // Light/dark toggle: the initial theme is set before paint (see BaseLayout); this only handles changes.
-  const themeBtn = document.getElementById('theme-toggle');
-  const root = document.documentElement;
-  const syncTheme = () =>
-    themeBtn?.setAttribute(
-      'aria-pressed',
-      String(root.dataset.theme === 'dark'),
-    );
-  syncTheme();
-  themeBtn?.addEventListener('click', () => {
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
-    try {
-      localStorage.setItem('theme', next);
-    } catch {}
-    syncTheme();
-  });
-  // Follow the device setting while the visitor has not chosen a theme themselves.
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-    try {
-      if (localStorage.getItem('theme')) return;
-    } catch {}
-    root.dataset.theme = e.matches ? 'dark' : 'light';
-    syncTheme();
-  });
-
   // Desktop layout has no menu button, so close the panel if the window grows past the breakpoint.
-  matchMedia('(min-width: 768px)').addEventListener(
+  matchMedia('(min-width: 1024px)').addEventListener(
     'change',
     (e) => e.matches && setOpen(false),
   );
@@ -261,16 +183,6 @@ const isActive = (href: string) => path === href;
     display: block;
     height: auto;
   }
-  /* Positive logo on light backgrounds, negative (white wordmark, blue bird) on dark. */
-  .site-header__logo :global(.logo--dark) {
-    display: none;
-  }
-  :global(:root[data-theme='dark']) .site-header__logo :global(.logo--light) {
-    display: none;
-  }
-  :global(:root[data-theme='dark']) .site-header__logo :global(.logo--dark) {
-    display: block;
-  }
 
   ul {
     list-style: none;
@@ -285,7 +197,7 @@ const isActive = (href: string) => path === href;
   }
   .site-header__nav ul {
     display: flex;
-    gap: 2rem;
+    gap: 1.25rem;
   }
   .site-header__nav a,
   .mobile-menu nav a {
@@ -322,7 +234,7 @@ const isActive = (href: string) => path === href;
   .site-header__social a:hover,
   .mobile-menu__social a:hover {
     color: var(--color-accent-text);
-    background: rgb(146 109 82 / 0.1);
+    background: var(--color-hover-tint);
   }
   :is(.site-header a, .site-header button):focus-visible {
     outline: 3px solid var(--color-focus);
@@ -333,7 +245,7 @@ const isActive = (href: string) => path === href;
     display: flex;
     gap: 0.25rem;
   }
-  /* Theme toggle and menu button: 44px targets. Moon is shown in light mode, sun in dark mode. */
+  /* Menu button: 44px target. */
   .site-header__icon-btn {
     display: grid;
     place-items: center;
@@ -343,15 +255,6 @@ const isActive = (href: string) => path === href;
     border: 0;
     color: var(--color-ink);
     border-radius: 50%;
-  }
-  .icon-sun {
-    display: none;
-  }
-  :global(:root[data-theme='dark']) .icon-moon {
-    display: none;
-  }
-  :global(:root[data-theme='dark']) .icon-sun {
-    display: block;
   }
   .site-header__burger,
   .site-header__burger::before,
@@ -418,13 +321,23 @@ const isActive = (href: string) => path === href;
     .site-header__bar {
       padding-inline: 1.5rem;
     }
-    .site-header__nav,
-    .site-header__social {
+  }
+  /* Seven nav items need about 1000px: below that the menu button is used. Social icons join at 1280px. */
+  @media (min-width: 1024px) {
+    .site-header__nav {
       display: flex;
     }
     .site-header__toggle,
     .mobile-menu {
       display: none;
+    }
+  }
+  @media (min-width: 1280px) {
+    .site-header__social {
+      display: flex;
+    }
+    .site-header__nav ul {
+      gap: 1.75rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {

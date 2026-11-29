@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 /*
- * Brand constants (identical in both modes).
+ * Brand constants.
  * - Brown is measured from the "INTERIORS" lettering in the client's logo file (#926d52).
  * - Sky blue is the brand-guideline swatch (#a2bfe2); the logo's bird wing measures #96bce3. Confirm which to use.
  * - Off-white is read by eye from the brand PDF (p.10); confirm the exact hex with the client before launch.
@@ -16,9 +16,7 @@
 }
 
 /*
- * Theme tokens. Components use ONLY these (never hard-coded colours), so light and dark mode stay in sync.
- * Light is the default; dark applies via [data-theme='dark'], set by the inline script in BaseLayout
- * (saved choice, otherwise the device setting) and the toggle in the navbar.
+ * Colour tokens. Components use ONLY these (never hard-coded colours). The site is light only.
  */
 :root {
   color-scheme: light;
@@ -35,7 +33,17 @@
   --color-pin-outline: #2b2623;
   --color-focus: #2b2623;
   --card-shadow: 0 1px 2px rgb(43 38 35 / 0.06);
-  --card-shadow-hover: 0 10px 24px rgb(43 38 35 / 0.12);
+  --color-hover-tint: rgb(
+    146 109 82 / 0.1
+  ); /* soft brown wash behind hovered icon buttons */
+
+  /* Shadows under map markers and popovers, and dark overlays (photo viewer, dialog backdrop). */
+  --shadow-marker: 0 4px 12px rgb(0 0 0 / 0.45);
+  --shadow-popover: 0 4px 16px rgb(0 0 0 / 0.18);
+  --color-scrim: rgb(0 0 0 / 0.7);
+  --color-overlay: rgb(0 0 0 / 0.92);
+  --color-overlay-ink: #ffffff;
+  --color-overlay-control: rgb(255 255 255 / 0.12);
 
   /* Map */
   --color-map-land: #efeae6;
@@ -46,8 +54,6 @@
   --color-hero-bg: #e8e1da;
   --color-hero-ink: #2b2623;
   --color-hero-text: #4a423c;
-  --color-hero-eyebrow: #725540;
-  --hero-glow: rgb(146 109 82 / 0.16);
   --color-footer-bg: #e3dbd3;
   --color-footer-ink: #2b2623;
   --color-footer-muted: #5e554e;
@@ -60,42 +66,6 @@
   --pattern-opacity-footer: 0.22;
 }
 
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --color-surface: #0f0e0d;
-  --color-ink: #efeae6;
-  --color-ink-muted: #b4aba2;
-  --color-card: #1b1917;
-  --color-field: #1b1917;
-  --color-line: rgb(239 234 230 / 0.14);
-  --color-accent-text: #cfae8e;
-  --color-pin: #ff7a45;
-  --color-pin-core: #151311;
-  --color-pin-ring: #151311;
-  --color-pin-outline: #efeae6;
-  --color-focus: #efeae6;
-  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
-  --card-shadow-hover: 0 10px 24px rgb(0 0 0 / 0.5);
-
-  --color-map-land: #151311;
-  --color-map-road: #2d2924;
-  --color-map-water: #2c4260;
-
-  --color-hero-bg: #0a0a0a;
-  --color-hero-ink: #efeae6;
-  --color-hero-text: rgb(239 234 230 / 0.85);
-  --color-hero-eyebrow: #a2bfe2;
-  --hero-glow: rgb(146 109 82 / 0.28);
-  --color-footer-bg: #0a0a0a;
-  --color-footer-ink: #efeae6;
-  --color-footer-muted: rgb(239 234 230 / 0.7);
-  --color-footer-heading: #a2bfe2;
-  --color-footer-line: rgb(239 234 230 / 0.15);
-
-  --pattern-opacity: 0.24;
-  --pattern-opacity-footer: 0.16;
-}
-
 body {
   background: var(--color-surface);
   color: var(--color-ink);
@@ -104,7 +74,7 @@ body {
 
 /*
  * The client's cube pattern as an overlay. pattern-lines.png is lines only (transparent elsewhere), recovered from
- * the client's dark-mode screenshot, so it is used as a mask: line colour and strength come from the theme tokens
+ * the client's dark-mode screenshot, so it is used as a mask: line colour and strength come from the colour tokens
  * above and the background behind it is whatever the element's own background is.
  */
 .has-pattern {
@@ -146,39 +116,13 @@ body {
   mask-composite: intersect;
 }
 
-/* Content cards: themed surface, with a brown top rule; lift slightly on hover when motion is allowed. */
+/* Content cards (centred "cards" and "steps" section layouts): themed surface with a brown top rule. */
 .card {
   background: var(--color-card);
   border-radius: 0.75rem;
   padding: 1.5rem;
   box-shadow: var(--card-shadow);
   border-top: 2px solid rgb(146 109 82 / 0.55);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .card {
-    transition:
-      transform 0.25s ease,
-      box-shadow 0.25s ease;
-  }
-  .card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--card-shadow-hover);
-  }
-  /* Staggered entrance: set --d (delay) inline. */
-  .rise {
-    animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: var(--d, 0ms);
-  }
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /*
@@ -223,9 +167,6 @@ html.bird-on
   transition: opacity 0.2s;
   will-change: transform;
 }
-:root[data-theme='dark'] .bird-cursor {
-  background-image: url('/cursor/bird-light.png');
-}
 .bird-cursor.is-visible:not(.is-hidden) {
   opacity: 1;
 }
@@ -262,45 +203,56 @@ html.bird-on
   [contenteditable='true'] {
     cursor: text;
   }
-  /* Dark mode: the same bird with a light outline, so it stays visible on dark backgrounds. */
-  :root[data-theme='dark'] {
-    cursor:
-      url('/cursor/bird-light.png') 1 18,
-      auto;
-    cursor:
-      image-set(
-          url('/cursor/bird-light.png') 1x,
-          url('/cursor/bird-light@2x.png') 2x
-        )
-        1 18,
-      auto;
+}
+
+/* Page-to-page: a short browser cross-fade between pages (no JS; ignored where unsupported). The loader only covers
+   the first page of a visit (PageLoader.astro). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
-  :root[data-theme='dark'] a,
-  :root[data-theme='dark'] button,
-  :root[data-theme='dark'] summary,
-  :root[data-theme='dark'] select,
-  :root[data-theme='dark'] label,
-  :root[data-theme='dark'] [role='button'] {
-    cursor:
-      url('/cursor/bird-light.png') 1 18,
-      pointer;
-    cursor:
-      image-set(
-          url('/cursor/bird-light.png') 1x,
-          url('/cursor/bird-light@2x.png') 2x
-        )
-        1 18,
-      pointer;
+}
+
+/*
+ * Scroll reveals: content fades and rises into place as it scrolls into view, tied to the scroll position
+ * (scroll-driven animations, no JS). Add `data-reveal` to an element, or `data-reveal-items` to a list so each
+ * child reveals on its own (items further down arrive later, so rows read as a stagger). Uses `translate`, so it
+ * never fights a component's own `transform`. Browsers without scroll-driven animations, and visitors who prefer
+ * reduced motion, simply see the content in place.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* The timeline sits in its own, more specific rule: in one rule the CSS minifier folds it into the
+       `animation` shorthand, which browsers reject. */
+    :where([data-reveal], [data-reveal-items] > *) {
+      animation: reveal-rise linear both;
+    }
+    [data-reveal],
+    [data-reveal-items] > * {
+      animation-timeline: view();
+      /* Done once the element's top is ~25% of the screen up from the bottom, whatever its height. */
+      animation-range: entry 0 entry 25svh;
+    }
   }
-  :root[data-theme='dark']
-    input:not(
-      [type='checkbox'],
-      [type='radio'],
-      [type='submit'],
-      [type='button']
-    ),
-  :root[data-theme='dark'] textarea,
-  :root[data-theme='dark'] [contenteditable='true'] {
-    cursor: text;
+}
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    translate: 0 3rem;
+  }
+}
+
+/* Project images: a slow zoom inside their frame on hover/focus. Put `img-zoom` on the link around the image. */
+.img-zoom {
+  display: block;
+  overflow: hidden;
+}
+.img-zoom img {
+  transition: scale 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .img-zoom:hover img,
+  .img-zoom:focus-visible img {
+    scale: 1.05;
   }
 }

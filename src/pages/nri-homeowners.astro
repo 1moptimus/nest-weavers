@@ -1,0 +1,126 @@
+---
+// NRI homeowners landing page: photo hero with calls to action, the editable sections from /admin, a strip of
+// recent projects, then the closing message (sections with the "closing" layout) with the consultation button.
+import { Image } from 'astro:assets';
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PhotoHero from '../components/PhotoHero.astro';
+import PageSections from '../components/PageSections.astro';
+
+const page = await getEntry('pages', 'nri-homeowners');
+if (!page)
+  throw new Error(
+    'Missing "nri-homeowners" entry in src/content/pages/pages.json',
+  );
+const { heroTitle, heroText, heroImage, heroImageAlt, sections } = page.data;
+const body = sections.filter((s) => s.style !== 'closing');
+const closing = sections.filter((s) => s.style === 'closing');
+
+const projects = (await getCollection('projects', (p) => !p.data.draft))
+  .filter((p) => p.data.cover)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+
+const consult = {
+  label: 'Book a virtual consultation',
+  href: '/contact-us/#enquiry',
+};
+const focus =
+  'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]';
+const primary = `inline-block rounded-md bg-[var(--color-ink)] px-6 py-3 text-[var(--color-surface)] hover:opacity-90 ${focus}`;
+const secondary = `inline-block rounded-md border border-current px-6 py-3 hover:opacity-80 ${focus}`;
+---
+
+<BaseLayout
+  title={heroTitle}
+  description={heroText}
+  image={heroImage}
+  imageAlt={heroImageAlt}
+>
+  {
+    heroImage ? (
+      <PhotoHero
+        image={heroImage}
+        alt={heroImageAlt ?? ''}
+        title={heroTitle}
+        text={heroText}
+      >
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href={consult.href} class={primary}>
+            {consult.label}
+          </a>
+          {projects.length > 0 && (
+            <a href="#nri-projects" class={secondary}>
+              Explore our projects
+            </a>
+          )}
+        </div>
+      </PhotoHero>
+    ) : (
+      <PageHeader title={heroTitle} text={heroText}>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={consult.href} class={primary}>
+            {consult.label}
+          </a>
+        </div>
+      </PageHeader>
+    )
+  }
+
+  <PageSections sections={body} />
+
+  {
+    projects.length > 0 && (
+      <section
+        aria-labelledby="nri-projects"
+        class="mx-auto max-w-6xl scroll-mt-24 px-4 pt-20 sm:px-6 sm:pt-28"
+      >
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <h2
+            id="nri-projects"
+            class="font-serif text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.08] tracking-[-0.01em] text-balance"
+          >
+            Homes that tell their own stories
+          </h2>
+          <a href="/projects/" class="underline underline-offset-4">
+            See all projects
+          </a>
+        </div>
+        <ul
+          data-reveal-items
+          class="mt-10 grid gap-8 sm:mt-14 sm:grid-cols-3 sm:gap-6"
+        >
+          {projects.map((p) => {
+            const { title, cover, area, location } = p.data;
+            return (
+              <li>
+                <a
+                  href={`/projects/${p.id}/`}
+                  class={`group img-zoom block ${focus}`}
+                >
+                  <Image
+                    src={cover!}
+                    alt=""
+                    widths={[480, 800, 1200]}
+                    sizes="(min-width: 1152px) 368px, (min-width: 640px) 31vw, 100vw"
+                    class="aspect-[4/5] w-full object-cover"
+                  />
+                  <h3 class="mt-4 font-serif text-[1.5rem] leading-tight group-hover:underline group-hover:underline-offset-4">
+                    {title}
+                  </h3>
+                  <p class="mt-1 text-sm text-[var(--color-ink-muted)]">
+                    {area ? `${area}, ` : ''}
+                    {location}
+                  </p>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )
+  }
+
+  <PageSections sections={closing} closingAction={consult} />
+</BaseLayout>

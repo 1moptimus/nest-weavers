@@ -1,9 +1,11 @@
 ---
 // Page shell: head metadata (title, description, Open Graph), navbar, main landmark and footer.
 import '../styles.css';
-import { Font } from 'astro:assets';
+import { Font, getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import PageLoader from '../components/PageLoader.astro';
 import { SITE } from '../lib/site.js';
 
 interface Props {
@@ -11,13 +13,44 @@ interface Props {
   title: string;
   /** Unique meta description for this page. */
   description: string;
+  /** Share image (Open Graph / social cards). Defaults to the cover of the first published project. */
+  image?: ImageMetadata;
+  /** Alt text for the share image. */
+  imageAlt?: string;
+  /** Keep this page out of search results (e.g. the thank-you page). */
+  noindex?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
 const fullTitle = title === SITE.name ? title : `${title} | ${SITE.name}`;
 const canonical = Astro.site
   ? new URL(Astro.url.pathname, Astro.site).toString()
   : undefined;
+
+// Social share image: a 1200x630 crop (the size Open Graph and large Twitter cards expect).
+let { image, imageAlt } = Astro.props;
+if (!image) {
+  const [first] = (
+    await getCollection('projects', (p) => !p.data.draft && !!p.data.cover)
+  ).sort((a, b) => a.data.order - b.data.order);
+  if (first?.data.cover) {
+    image = first.data.cover;
+    imageAlt = `${first.data.title}, a project by ${SITE.name}`;
+  }
+}
+const ogImage = image
+  ? await getImage({
+      src: image,
+      width: 1200,
+      height: 630,
+      fit: 'cover',
+      format: 'jpg',
+    })
+  : undefined;
+const ogImageUrl =
+  ogImage && Astro.site
+    ? new URL(ogImage.src, Astro.site).toString()
+    : undefined;
 ---
 
 <!doctype html>
@@ -27,34 +60,25 @@ const canonical = Astro.site
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="color-scheme" content="light dark" />
-    <meta
-      name="theme-color"
-      content="#efeae6"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#0f0e0d"
-      media="(prefers-color-scheme: dark)"
-    />
-    <!-- Set the theme before first paint (saved choice, else the device setting) so there is no flash. -->
+    <!-- Light only: stops browsers from auto-darkening the page. -->
+    <meta name="color-scheme" content="only light" />
+    <!-- Browser UI colour must be a literal value here: keep in sync with --color-surface in src/styles.css. -->
+    <meta name="theme-color" content="#efeae6" />
     <script is:inline>
+      // Page loader (PageLoader.astro): first page of a visit only, never with reduced motion. Later pages
+      // are static and arrive almost at once, so covering them read as a second load; they cross-fade
+      // instead (@view-transition in src/styles.css).
       (function () {
-        var theme = 'light';
         try {
-          var saved = localStorage.getItem('theme');
-          theme =
-            saved === 'light' || saved === 'dark'
-              ? saved
-              : matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light';
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          if (sessionStorage.getItem('loader-seen')) return;
+          sessionStorage.setItem('loader-seen', '1');
+          document.documentElement.classList.add('loader');
         } catch (e) {}
-        document.documentElement.dataset.theme = theme;
       })();
     </script>
     <Font cssVariable="--font-montserrat" preload />
@@ -64,9 +88,24 @@ const canonical = Astro.site
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
-    <meta name="twitter:card" content="summary" />
+    {
+      ogImageUrl && (
+        <>
+          <meta property="og:image" content={ogImageUrl} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+        </>
+      )
+    }
+    <meta
+      name="twitter:card"
+      content={ogImageUrl ? 'summary_large_image' : 'summary'}
+    />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
   </head>
   <body class="overflow-x-hidden">
+    <PageLoader />
     <Navbar />
     <main id="main">
       <slot />

@@ -3,12 +3,14 @@
 
 export const SITE = {
   name: 'Nest Weavers Interiors',
-  tagline: "Let's Bring Life to your Spaces.",
+  tagline: 'Weaving Spaces, Creating Stories.',
 };
 
 /** @type {{ label: string, href: string }[]} */
 export const NAV = [
   { label: 'Home', href: '/' },
+  { label: 'Projects', href: '/projects' },
+  { label: 'For NRIs', href: '/nri-homeowners' },
   { label: 'Why Us', href: '/why-us' },
   { label: 'About Us', href: '/about-us' },
   { label: 'Gallery', href: '/gallery' },
@@ -31,12 +33,13 @@ export const SOCIAL = [
 
 // Office address, hours and email are the client's.
 export const CONTACT = {
-  address: 'Nest Weavers office, F6HQ+FW Velmala, Telangana',
+  address: 'Opposite Ambedkar Park, Velmala, Hyderabad, Telangana 502300',
   // Pin position of the office on the home page map.
   coordinates: { lat: 17.47866713291561, lng: 78.23987305087319 },
   // Opens Google Maps on the exact office coordinates above (the short maps.app.goo.gl link did not resolve).
   // Used by the map pin, Contact page and footer.
-  mapUrl: 'https://www.google.com/maps/search/?api=1&query=17.47866713291561,78.23987305087319',
+  mapUrl:
+    'https://www.google.com/maps/search/?api=1&query=17.47866713291561,78.23987305087319',
   // From the client's pitch deck.
   phones: ['+91-8919487650', '+91-9398676968'],
   email: 'nestweaversgroup@gmail.com',

@@ -41,6 +41,11 @@ export async function onRequest({ request, env }) {
 <script>
 (function () {
   var targetOrigin = ${origin};
+  // Opened directly (not as the editor's login popup): there is no window to hand the token to.
+  if (!window.opener) {
+    document.body.innerHTML = '<p>This page only works from the content editor. Open <a href="/admin/">/admin</a> and log in there.</p>';
+    return;
+  }
   function receiveMessage(e) {
     if (e.origin !== targetOrigin) return;
     window.opener.postMessage('authorization:github:success:' + ${JSON.stringify(payload)}, targetOrigin);

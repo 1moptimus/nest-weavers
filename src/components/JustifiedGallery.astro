@@ -1,0 +1,125 @@
+---
+// Justified photo rows (the Flickr / Google Photos layout): every photo in a row shares one height and none is cropped.
+// Pure CSS: each item grows in proportion to its aspect ratio, so widths stay proportional and heights stay equal.
+// `featureFirst` lets the first photo fill a row on its own. Each photo links to its large version for the lightbox.
+import { Image } from 'astro:assets';
+import type { ProjectPhoto } from '../lib/projectPhotos';
+
+interface Props {
+  photos: ProjectPhoto[];
+  /** Text shown in the lightbox under each photo, e.g. the project title. */
+  caption?: string;
+  featureFirst?: boolean;
+}
+
+const { photos, caption, featureFirst = false } = Astro.props;
+---
+
+<ul class="justified">
+  {
+    photos.map((p, i) => {
+      const feature = featureFirst && i === 0;
+      const ar = p.img.width / p.img.height;
+      return (
+        <li
+          class:list={[feature && 'is-feature']}
+          style={`--ar: ${ar.toFixed(3)}`}
+        >
+          <a
+            href={p.full}
+            class="justified__photo img-zoom"
+            data-lightbox
+            data-alt={p.alt}
+            data-caption={caption}
+          >
+            <Image
+              src={p.img}
+              alt={p.alt}
+              widths={feature ? [800, 1200, 1600, 2000] : [480, 800, 1200]}
+              sizes={
+                feature
+                  ? '(min-width: 1152px) 850px, (min-width: 768px) 72vw, 100vw'
+                  : '(min-width: 768px) 40vw, 70vw'
+              }
+              loading={i < 2 ? 'eager' : 'lazy'}
+            />
+            <span class="justified__index" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .justified {
+    --row-h: 9rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  @media (min-width: 640px) {
+    .justified {
+      --row-h: 13rem;
+      gap: 0.75rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .justified {
+      --row-h: 15rem;
+    }
+  }
+  .justified > li {
+    flex-grow: calc(var(--ar) * 100);
+    flex-basis: calc(var(--ar) * var(--row-h));
+    min-width: 0;
+  }
+  .justified > li.is-feature {
+    flex-basis: 100%;
+  }
+  /* Soaks up spare space in the last row so its photos keep the row height instead of ballooning. */
+  .justified::after {
+    content: '';
+    flex-grow: 10000;
+  }
+  .justified__photo {
+    position: relative;
+    border-radius: 0.25rem;
+  }
+  .justified__photo :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .justified__photo:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  .justified__index {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.6rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--color-scrim);
+    color: var(--color-overlay-ink);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+  }
+  .justified__photo:hover .justified__index,
+  .justified__photo:focus-visible .justified__index {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .justified__index {
+      transition: opacity 0.3s ease;
+    }
+  }
+</style>
