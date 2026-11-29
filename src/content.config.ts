@@ -62,6 +62,12 @@ const pages = defineCollection({
         // Optional hero photo (used by the home page). Path is relative to pages.json.
         heroImage: image().optional(),
         heroImageAlt: z.string().optional(),
+        // Optional hero carousel (home page): two or more photos replace the single hero photo.
+        heroSlides: z
+          .array(z.object({ image: image(), alt: z.string().trim().min(1) }))
+          .default([]),
+        // Optional headline for the highlighted band (home page), e.g. years of experience and area completed.
+        highlight: z.string().optional(),
         sections: z.array(pageSection).default([]),
         // Optional dropdowns on a form (used by the contact page). The label is also the field name in the enquiry email.
         enquiryFields: z

@@ -1,5 +1,5 @@
 ---
-// Home: photo hero, recent projects (photo and text, alternating sides), an NRI band, then the project map.
+// Home: photo hero (carousel), recent projects (photo and text, alternating sides), an NRI band, then the project map.
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PhotoHero from '../components/PhotoHero.astro';
@@ -24,14 +24,24 @@ const projects = (await getCollection('projects', (p) => !p.data.draft)).sort(
 );
 const featured = projects.filter((p) => p.data.cover).slice(0, 3);
 
-// Hero photo: the one chosen in /admin, otherwise the first project's cover.
+// Hero: the carousel chosen in /admin; else the single hero photo; else the first project's cover.
 const fallback = featured[0];
-const heroImage = home.data.heroImage ?? fallback?.data.cover;
-const heroAlt = home.data.heroImage
-  ? (home.data.heroImageAlt ?? '')
-  : fallback
-    ? `${fallback.data.title}, a project by ${SITE.name}`
-    : '';
+const single = home.data.heroImage
+  ? { image: home.data.heroImage, alt: home.data.heroImageAlt ?? '' }
+  : fallback?.data.cover
+    ? {
+        image: fallback.data.cover,
+        alt: `${fallback.data.title}, a project by ${SITE.name}`,
+      }
+    : undefined;
+const heroSlides =
+  home.data.heroSlides.length > 0
+    ? home.data.heroSlides
+    : single
+      ? [single]
+      : [];
+const heroImage = heroSlides[0]?.image;
+const heroAlt = heroSlides[0]?.alt ?? '';
 
 const focus =
   'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]';
@@ -48,10 +58,9 @@ const h2 =
   imageAlt={heroAlt || undefined}
 >
   {
-    heroImage && (
+    heroSlides.length > 0 && (
       <PhotoHero
-        image={heroImage}
-        alt={heroAlt}
+        slides={heroSlides}
         title={heroTitle}
         text={heroText}
         focus="62% 50%"
@@ -105,7 +114,7 @@ const h2 =
       class="mx-auto grid max-w-6xl gap-6 px-4 py-16 sm:px-6 sm:py-24 md:grid-cols-12 md:items-end md:gap-10"
     >
       <h2 id="home-nri" class:list={[h2, 'md:col-span-6']}>
-        {nri.data.heroTitle}
+        {home.data.highlight ?? nri.data.heroTitle}
       </h2>
       <div class="md:col-span-5 md:col-start-8">
         <p class="leading-relaxed text-[var(--color-hero-text)]">

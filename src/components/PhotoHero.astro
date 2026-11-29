@@ -2,12 +2,21 @@
 // Photo hero: a full-width project photo with the page title on a solid panel that overlaps its lower-left edge.
 // The panel uses the page surface colour, so text contrast never depends on the photo.
 // Optional children (e.g. call-to-action links) render below the intro text; slot="before" renders above the title.
+// Pass `slides` (two or more) instead of `image`/`alt` for a cross-fading carousel with pause, previous/next and dot controls.
 import { Image } from 'astro:assets';
 
-interface Props {
+export interface HeroSlide {
   image: ImageMetadata;
   /** Meaningful description of the photo. */
   alt: string;
+}
+
+interface Props {
+  image?: ImageMetadata;
+  /** Meaningful description of the photo. */
+  alt?: string;
+  /** Carousel photos; used instead of `image`/`alt` when given. */
+  slides?: HeroSlide[];
   title: string;
   text: string;
   /** CSS object-position for the crop, e.g. "70% 50%". */
@@ -18,28 +27,108 @@ interface Props {
 
 const {
   image,
-  alt,
+  alt = '',
+  slides: slideProp,
   title,
   text,
   focus = '50% 50%',
   intro = false,
 } = Astro.props;
+
+const slides: HeroSlide[] = slideProp?.length
+  ? slideProp
+  : image
+    ? [{ image, alt }]
+    : [];
+const carousel = slides.length > 1;
+const control =
+  'photo-hero__control focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]';
 ---
 
 <header class:list={['photo-hero', { 'photo-hero--intro': intro }]}>
-  <div class="photo-hero__media">
-    <div class="photo-hero__drift">
-      <Image
-        src={image}
-        alt={alt}
-        widths={[640, 960, 1280, 1920, 2400]}
-        sizes="100vw"
-        loading="eager"
-        fetchpriority="high"
-        class="photo-hero__img"
-        style={`object-position: ${focus}`}
-      />
+  <div
+    class="photo-hero__media"
+    data-carousel={carousel ? '' : undefined}
+    role={carousel ? 'region' : undefined}
+    aria-roledescription={carousel ? 'carousel' : undefined}
+    aria-label={carousel ? 'Project photos' : undefined}
+  >
+    <div class="photo-hero__drift" aria-live={carousel ? 'off' : undefined}>
+      {
+        slides.map((s, i) => (
+          <Image
+            src={s.image}
+            alt={s.alt}
+            widths={[640, 960, 1280, 1920, 2400]}
+            sizes="100vw"
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : 'low'}
+            class:list={[
+              'photo-hero__img',
+              { 'photo-hero__slide': carousel, 'is-active': i === 0 },
+            ]}
+            style={`object-position: ${focus}`}
+            data-slide={carousel ? '' : undefined}
+            aria-hidden={carousel && i > 0 ? 'true' : undefined}
+          />
+        ))
+      }
     </div>
+    {
+      carousel && (
+        <div class="photo-hero__controls">
+          <button
+            type="button"
+            class={control}
+            data-prev
+            aria-label="Previous photo"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class={control}
+            data-toggle
+            aria-label="Pause slideshow"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" data-icon-pause>
+              <path d="M9 5v14M15 5v14" />
+            </svg>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              data-icon-play
+              class="is-off"
+            >
+              <path d="M8 5l11 7-11 7z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class={control}
+            data-next
+            aria-label="Next photo"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+          <div class="photo-hero__dots">
+            {slides.map((_, i) => (
+              <button
+                type="button"
+                class="photo-hero__dot focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+                data-dot={i}
+                aria-label={`Show photo ${i + 1} of ${slides.length}`}
+                aria-current={i === 0 ? 'true' : undefined}
+              />
+            ))}
+          </div>
+        </div>
+      )
+    }
   </div>
   <div class="photo-hero__wrap">
     <div class="photo-hero__panel">
@@ -58,6 +147,90 @@ const {
   </div>
 </header>
 
+<script>
+  // Hero carousel: auto-advances unless the visitor prefers reduced motion, pauses on request,
+  // while hovered or focused, and while the tab is hidden.
+  const INTERVAL = 6000;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const root of document.querySelectorAll<HTMLElement>(
+    '[data-carousel]',
+  )) {
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const live = root.querySelector<HTMLElement>('[aria-live]')!;
+    let index = 0;
+    let stopped = reduce.matches; // the visitor's choice (or reduced motion)
+    let held = false; // hover / focus / hidden tab
+    let timer: number | undefined;
+
+    const show = (next: number) => {
+      index = (next + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        s.classList.toggle('is-active', i === index);
+        if (i === index) s.removeAttribute('aria-hidden');
+        else s.setAttribute('aria-hidden', 'true');
+      });
+      dots.forEach((d, i) =>
+        i === index
+          ? d.setAttribute('aria-current', 'true')
+          : d.removeAttribute('aria-current'),
+      );
+    };
+    const schedule = () => {
+      window.clearInterval(timer);
+      timer = undefined;
+      if (!stopped && !held)
+        timer = window.setInterval(() => show(index + 1), INTERVAL);
+    };
+    const render = () => {
+      toggle.setAttribute(
+        'aria-label',
+        stopped ? 'Play slideshow' : 'Pause slideshow',
+      );
+      toggle
+        .querySelector('[data-icon-pause]')!
+        .classList.toggle('is-off', stopped);
+      toggle
+        .querySelector('[data-icon-play]')!
+        .classList.toggle('is-off', !stopped);
+      // Announce manual changes only, never auto-advances.
+      live.setAttribute('aria-live', stopped ? 'polite' : 'off');
+      schedule();
+    };
+    // Manual navigation restarts the timer so the new photo gets its full time.
+    const go = (next: number) => {
+      show(next);
+      schedule();
+    };
+
+    root
+      .querySelector('[data-prev]')!
+      .addEventListener('click', () => go(index - 1));
+    root
+      .querySelector('[data-next]')!
+      .addEventListener('click', () => go(index + 1));
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    toggle.addEventListener('click', () => {
+      stopped = !stopped;
+      render();
+    });
+    const hold = (on: boolean) => {
+      held = on;
+      schedule();
+    };
+    root.addEventListener('pointerenter', () => hold(true));
+    root.addEventListener('pointerleave', () => hold(false));
+    root.addEventListener('focusin', () => hold(true));
+    root.addEventListener('focusout', (e) => {
+      if (!root.contains(e.relatedTarget as Node | null)) hold(false);
+    });
+    document.addEventListener('visibilitychange', () => hold(document.hidden));
+    render();
+  }
+</script>
+
 <style>
   .photo-hero {
     position: relative;
@@ -72,6 +245,97 @@ const {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* Carousel: photos stack in the frame and cross-fade; the active one sits on top. */
+  .photo-hero__media[data-carousel] {
+    position: relative;
+  }
+  .photo-hero__media[data-carousel] .photo-hero__drift {
+    position: relative;
+  }
+  .photo-hero__slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  .photo-hero__slide.is-active {
+    opacity: 1;
+    z-index: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .photo-hero__slide {
+      transition: opacity 1.2s ease;
+    }
+  }
+  /* Controls sit on solid chips, so they stay legible on any photo. Above the overlapping panel on mobile. */
+  .photo-hero__controls {
+    position: absolute;
+    right: 1rem;
+    bottom: 5rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem;
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+  .photo-hero__control {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .photo-hero__control:hover {
+    background: var(--color-hover-tint);
+  }
+  .photo-hero__control svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .photo-hero__control [data-icon-play] {
+    fill: currentColor;
+  }
+  /* The play/pause icon not currently shown (SVG ignores the HTML hidden attribute). */
+  .photo-hero__control svg.is-off {
+    display: none;
+  }
+  .photo-hero__dots {
+    display: flex;
+    gap: 0.125rem;
+    padding-inline: 0.25rem 0.5rem;
+  }
+  /* 24px hit area around a small visible dot. */
+  .photo-hero__dot {
+    position: relative;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .photo-hero__dot::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    translate: -50% -50%;
+    border-radius: 999px;
+    border: 1.5px solid currentColor;
+    transition: width 0.3s ease;
+  }
+  .photo-hero__dot[aria-current='true']::after {
+    width: 1.125rem;
+    background: currentColor;
   }
   .photo-hero__wrap {
     position: relative;
@@ -115,6 +379,10 @@ const {
   @media (min-width: 768px) {
     .photo-hero__media {
       height: clamp(30rem, 80svh, 52rem);
+    }
+    .photo-hero__controls {
+      right: 1.5rem;
+      bottom: 1.5rem;
     }
     .photo-hero__wrap {
       margin-top: -13rem;

@@ -79,6 +79,19 @@ collections:
                 public_folder: ../../assets/uploads
                 hint: "Large photo at the top of the home page. Landscape, at least 2400px wide. If empty, the first project's cover is used."
               - { label: Hero photo description, name: heroImageAlt, widget: string, required: false, hint: "Required if you set a hero photo. Describe what the photo shows, e.g. 'Living room with a stone feature wall'." }
+              - label: Hero slideshow
+                name: heroSlides
+                widget: list
+                required: false
+                hint: "Photos that rotate at the top of the home page, in this order. Add two or more; when set, they replace the single hero photo. Landscape, at least 2400px wide."
+                fields:
+                  - label: Photo
+                    name: image
+                    widget: image
+                    media_folder: /src/assets/uploads
+                    public_folder: ../../assets/uploads
+                  - { label: Photo description, name: alt, widget: string, hint: "Describe what the photo shows, e.g. 'Dining room with a green wall'." }
+              - { label: Highlight band headline, name: highlight, widget: string, required: false, hint: "Large line in the band below Recent projects, e.g. '5+ years of experience. 200,000+ sft completed.' If empty, the For NRIs page title is used." }
           - name: projects
             label: Projects
             widget: object

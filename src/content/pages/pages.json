@@ -1,9 +1,32 @@
 {
   "home": {
     "heroTitle": "Weaving Spaces, Creating Stories.",
-    "heroText": "Nest Weavers is an interior design and execution partner. One coordinated team, from planning through handover.",
+    "heroText": "Unifying design vision and execution expertise through one seamless, end-to-end experience.",
     "heroImage": "../../assets/uploads/villa-01-05.jpg",
-    "heroImageAlt": "Living room in Villa 01 with a stone feature wall, a carved wooden door and a coffered ceiling"
+    "heroImageAlt": "Living room in Villa 01 with a stone feature wall, a carved wooden door and a coffered ceiling",
+    "heroSlides": [
+      {
+        "image": "../../assets/uploads/villa-01-05.jpg",
+        "alt": "Living room in Villa 01 with a stone feature wall, a carved wooden door and a coffered ceiling"
+      },
+      {
+        "image": "../../assets/uploads/villa-41-01.jpg",
+        "alt": "Dining room in Villa 41 with a living green wall, a skylight and pendant lights over the table"
+      },
+      {
+        "image": "../../assets/uploads/villa-14-living.jpg",
+        "alt": "Living room in Villa 14 with a pink sofa and a carved stone wall panel"
+      },
+      {
+        "image": "../../assets/uploads/villa-41-03.jpg",
+        "alt": "Double-height living room in Villa 41 with a large blue artwork and a grey sectional sofa"
+      },
+      {
+        "image": "../../assets/uploads/villa-14-dining.jpg",
+        "alt": "Open dining area in Villa 14 with sage chairs, a round table and wooden display shelves"
+      }
+    ],
+    "highlight": "5+ years of experience. 200,000+ sft completed."
   },
   "projects": {
     "heroTitle": "Projects",
