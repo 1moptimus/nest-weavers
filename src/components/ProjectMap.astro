@@ -1,6 +1,6 @@
 ---
 // Full-width Hyderabad map: one pin per published project, small map-only pins (past work without photos),
-// plus decorative areas and landmarks. Map-only pins outside the map area become arrows at the edge.
+// plus decorative areas and landmarks. Map-only pins outside the (deliberately tight) map area become arrows at the edge.
 // Server-rendered, no JS needed for pins. On narrow screens the map keeps a readable size and scrolls sideways.
 import type { CollectionEntry } from 'astro:content';
 import mapSvg from '../assets/hyderabad-map.svg?raw';
@@ -91,14 +91,45 @@ const edgePins = placed
       title: p.title,
       area: p.area,
       side,
-      angle: (Math.atan2(dy, dx) * 180) / Math.PI,
+      x,
+      y,
       distance: km(CONTACT.coordinates, p.coordinates),
       left: ((cx + dx * t) / MAP_WIDTH) * 100,
       top: ((cy + dy * t) / MAP_HEIGHT) * 100,
     };
   });
 
-// Only draw labels inside the visible map window (zoomed on west Hyderabad to Hitech City).
+// Arrows on the same side are spread apart so their labels never overlap (gaps in % of the map side)
+// and kept out of the corners so they don't collide with the neighbouring side's labels.
+// Then each arrow is re-aimed from where it ended up toward its place.
+const EDGE_GAP = { vertical: 10, horizontal: 28 };
+const EDGE_RANGE = { vertical: [12, 80], horizontal: [20, 80] };
+for (const side of ['left', 'right', 'top', 'bottom']) {
+  const vertical = side === 'left' || side === 'right';
+  const axis = vertical ? 'top' : 'left';
+  const gap = vertical ? EDGE_GAP.vertical : EDGE_GAP.horizontal;
+  const [min, max] = vertical ? EDGE_RANGE.vertical : EDGE_RANGE.horizontal;
+  const group = edgePins
+    .filter((p) => p.side === side)
+    .sort((a, b) => a[axis] - b[axis]);
+  for (let i = 0; i < group.length; i++)
+    group[i][axis] = Math.max(
+      group[i][axis],
+      i ? group[i - 1][axis] + gap : min,
+    );
+  // If the last one ran past the end, push the stack back up.
+  for (let i = group.length - 1; i >= 0; i--) {
+    const limit = i === group.length - 1 ? max : group[i + 1][axis] - gap;
+    group[i][axis] = Math.max(min, Math.min(group[i][axis], limit));
+  }
+}
+const edgeArrows = edgePins.map((p) => {
+  const ax = (p.left / 100) * MAP_WIDTH;
+  const ay = (p.top / 100) * MAP_HEIGHT;
+  return { ...p, angle: (Math.atan2(p.y - ay, p.x - ax) * 180) / Math.PI };
+});
+
+// Only draw labels inside the visible map window (Kollur to the Financial District).
 const inView = (p: { left: number; top: number }) =>
   p.left > 4 && p.left < 92 && p.top > 5 && p.top < 92;
 const areaLabels = areas
@@ -182,7 +213,7 @@ const landmarkLabels = landmarks
       }
 
       {
-        edgePins.map((pin) => (
+        edgeArrows.map((pin) => (
           <span
             class={`edge-pin edge-pin--${pin.side}`}
             style={`left:${pin.left}%;top:${pin.top}%`}
@@ -320,7 +351,7 @@ const landmarkLabels = landmarks
   .project-map__canvas {
     position: relative;
     /* Never narrower than a size at which labels stay readable; wider screens simply scale up. */
-    width: max(100%, 1200px);
+    width: max(100%, 600px);
     container-type: inline-size;
     overflow: hidden; /* labels near an edge never create extra scroll */
   }
@@ -668,7 +699,7 @@ const landmarkLabels = landmarks
     color: inherit;
   }
   /* The scroll hint only matters when the map is wider than the screen. */
-  @media (min-width: 1200px) {
+  @media (min-width: 600px) {
     .project-map__hint {
       display: none;
     }

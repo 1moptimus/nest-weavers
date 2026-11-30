@@ -3,7 +3,7 @@
 // so pins always line up with the drawn map.
 
 // Geographic window covered by the map (degrees). Keep in sync with the generated SVG.
-export const BOUNDS = { north: 17.525, south: 17.345, west: 78.165, east: 78.425 };
+export const BOUNDS = { north: 17.51, south: 17.388, west: 78.195, east: 78.385 };
 export const MAP_WIDTH = 1000; // SVG viewBox width; height is derived from the Mercator aspect.
 
 const toRad = (deg) => (deg * Math.PI) / 180;
