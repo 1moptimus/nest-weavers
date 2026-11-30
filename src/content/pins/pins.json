@@ -1,0 +1,89 @@
+{
+  "pins": [
+    {
+      "title": "Subishi Iris Villas",
+      "area": "Mokila",
+      "coordinates": { "lat": 17.447216960607058, "lng": 78.17873699183752 }
+    },
+    {
+      "title": "Meraki Boulevard",
+      "area": "Suncity, Bandlaguda",
+      "coordinates": { "lat": 17.35704540294957, "lng": 78.38229789707138 }
+    },
+    {
+      "title": "Bhavya Evora Villas",
+      "area": "Kollur",
+      "coordinates": { "lat": 17.504446189875935, "lng": 78.21955755159586 }
+    },
+    {
+      "title": "Radhe Raga",
+      "area": "Kollur",
+      "coordinates": { "lat": 17.491584631591923, "lng": 78.23408377464457 }
+    },
+    {
+      "title": "BHEL Mayfair",
+      "area": "Kollur",
+      "coordinates": { "lat": 17.482848177964588, "lng": 78.21051990203784 }
+    },
+    {
+      "title": "Aparna Luxor Park",
+      "area": "Masjid Banda",
+      "coordinates": { "lat": 17.46667957603193, "lng": 78.33592292228991 }
+    },
+    {
+      "title": "Bion Bollineni",
+      "area": "Kondapur",
+      "coordinates": { "lat": 17.458382375438994, "lng": 78.36212251727952 }
+    },
+    {
+      "title": "Satva Magnus",
+      "area": "Shaikpet",
+      "coordinates": { "lat": 17.40632627160455, "lng": 78.40528386960557 }
+    },
+    {
+      "title": "Prestige High Fields",
+      "area": "Financial District",
+      "coordinates": { "lat": 17.4147101889101, "lng": 78.34024323334565 }
+    },
+    {
+      "title": "Prestige Tranquil",
+      "area": "Kokapet",
+      "coordinates": { "lat": 17.396485113529284, "lng": 78.34037053781607 }
+    },
+    {
+      "title": "Poulomi Avante",
+      "area": "Kokapet",
+      "coordinates": { "lat": 17.395961463125168, "lng": 78.33863406439774 }
+    },
+    {
+      "title": "Sukhii Ubuntu",
+      "area": "Khajaguda",
+      "coordinates": { "lat": 17.407512029070723, "lng": 78.3635870057709 }
+    },
+    {
+      "title": "Individual Villa",
+      "area": "Prashasan Nagar, Jubilee Hills",
+      "coordinates": { "lat": 17.421473154098813, "lng": 78.40145152854946 }
+    },
+    {
+      "title": "Farm House",
+      "area": "Aler, Warangal",
+      "coordinates": { "lat": 17.614330283340472, "lng": 79.13975362623042 }
+    },
+    {
+      "title": "Farm House",
+      "area": "Kattangur, Chityal",
+      "coordinates": { "lat": 17.149831946956642, "lng": 79.3129735967046 }
+    },
+    {
+      "title": "Individual Villa",
+      "area": "Sabbavaram, Visakhapatnam",
+      "coordinates": { "lat": 17.78706278883107, "lng": 83.11655048413321 }
+    },
+    {
+      "title": "Individual Villa",
+      "area": "Warangal",
+      "coordinates": { "lat": 17.927099294973544, "lng": 79.58434049474651 }
+    }
+  ]
+}

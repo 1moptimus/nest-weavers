@@ -1,5 +1,6 @@
 ---
-// Full-width Hyderabad map: one pin per published project plus decorative areas and landmarks.
+// Full-width Hyderabad map: one pin per published project, small map-only pins (past work without photos),
+// plus decorative areas and landmarks. Map-only pins outside the map area become arrows at the edge.
 // Server-rendered, no JS needed for pins. On narrow screens the map keeps a readable size and scrolls sideways.
 import type { CollectionEntry } from 'astro:content';
 import mapSvg from '../assets/hyderabad-map.svg?raw';
@@ -7,15 +8,22 @@ import { getImage } from 'astro:assets';
 import MapIcon from './MapIcon.astro';
 import ProjectCollage from './ProjectCollage.astro';
 import { getProjectPhotos } from '../lib/projectPhotos';
-import { MAP_WIDTH, MAP_HEIGHT, toPercent } from '../lib/mapProjection.js';
+import {
+  MAP_WIDTH,
+  MAP_HEIGHT,
+  project,
+  toPercent,
+} from '../lib/mapProjection.js';
 import { areas, landmarks } from '../lib/hyderabadPlaces.js';
 import { CONTACT, SITE } from '../lib/site.js';
 
 interface Props {
   projects: CollectionEntry<'projects'>[];
+  /** Map-only pins: no photos or project page. */
+  pins?: CollectionEntry<'pins'>[];
 }
 
-const { projects } = Astro.props;
+const { projects, pins: mapOnly = [] } = Astro.props;
 
 const pins = await Promise.all(
   projects.map(async (p) => ({
@@ -36,6 +44,59 @@ const pins = await Promise.all(
 );
 
 const office = toPercent(CONTACT.coordinates.lat, CONTACT.coordinates.lng);
+
+// Map-only pins inside the map area are drawn in place; the rest point at their place from the map edge.
+const onMap = (p: { left: number; top: number }) =>
+  p.left >= 1 && p.left <= 99 && p.top >= 1 && p.top <= 99;
+const placed = mapOnly.map((p) => ({
+  id: p.id,
+  title: p.data.title,
+  area: p.data.area,
+  coordinates: p.data.coordinates,
+  ...toPercent(p.data.coordinates.lat, p.data.coordinates.lng),
+}));
+const smallPins = placed.filter(onMap);
+
+// Straight-line distance from the office, rounded to 5 km.
+const km = (
+  a: { lat: number; lng: number },
+  b: { lat: number; lng: number },
+) => {
+  const r = Math.PI / 180;
+  const h =
+    Math.sin(((b.lat - a.lat) * r) / 2) ** 2 +
+    Math.cos(a.lat * r) *
+      Math.cos(b.lat * r) *
+      Math.sin(((b.lng - a.lng) * r) / 2) ** 2;
+  return Math.round((12742 * Math.asin(Math.sqrt(h))) / 5) * 5;
+};
+// Walk from the map centre toward the place and stop at an inset frame, so the arrow sits just inside the edge.
+const INSET_X = 40;
+const INSET_Y = 40;
+const edgePins = placed
+  .filter((p) => !onMap(p))
+  .map((p) => {
+    const { x, y } = project(p.coordinates.lat, p.coordinates.lng);
+    const cx = MAP_WIDTH / 2;
+    const cy = MAP_HEIGHT / 2;
+    const dx = x - cx;
+    const dy = y - cy;
+    const tx = dx ? (cx - INSET_X) / Math.abs(dx) : Infinity;
+    const ty = dy ? (cy - INSET_Y) / Math.abs(dy) : Infinity;
+    const t = Math.min(tx, ty);
+    const side =
+      tx <= ty ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'bottom' : 'top';
+    return {
+      id: p.id,
+      title: p.title,
+      area: p.area,
+      side,
+      angle: (Math.atan2(dy, dx) * 180) / Math.PI,
+      distance: km(CONTACT.coordinates, p.coordinates),
+      left: ((cx + dx * t) / MAP_WIDTH) * 100,
+      top: ((cy + dy * t) / MAP_HEIGHT) * 100,
+    };
+  });
 
 // Only draw labels inside the visible map window (zoomed on west Hyderabad to Hitech City).
 const inView = (p: { left: number; top: number }) =>
@@ -101,6 +162,48 @@ const landmarkLabels = landmarks
           >Nest Weavers Office</span
         >
       </a>
+
+      {
+        smallPins.map((pin) => (
+          <span
+            class="project-map__pin project-map__pin--small"
+            style={`left:${pin.left}%;top:${pin.top}%`}
+            role="img"
+            tabindex="0"
+            aria-label={`${pin.title}, ${pin.area}`}
+          >
+            <span class="project-map__dot" aria-hidden="true" />
+            <span class="project-map__card" aria-hidden="true">
+              <strong>{pin.title}</strong>
+              <span>{pin.area}</span>
+            </span>
+          </span>
+        ))
+      }
+
+      {
+        edgePins.map((pin) => (
+          <span
+            class={`edge-pin edge-pin--${pin.side}`}
+            style={`left:${pin.left}%;top:${pin.top}%`}
+          >
+            <svg
+              class="edge-pin__arrow"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              style={`rotate:${pin.angle}deg`}
+            >
+              <path d="M4 12h15M13 6l6 6-6 6" />
+            </svg>
+            <span class="edge-pin__label">
+              <strong>{pin.area}</strong>
+              <span>
+                {pin.title} · about {pin.distance} km
+              </span>
+            </span>
+          </span>
+        ))
+      }
 
       {
         pins.map((pin) => (
@@ -221,7 +324,8 @@ const landmarkLabels = landmarks
     container-type: inline-size;
     overflow: hidden; /* labels near an edge never create extra scroll */
   }
-  .project-map__canvas :global(svg) {
+  /* Only the base map (a direct child); pin, arrow and icon SVGs size themselves. */
+  .project-map__canvas > :global(svg) {
     display: block;
     width: 100%;
     height: 100%;
@@ -330,6 +434,79 @@ const landmarkLabels = landmarks
         opacity: 0;
       }
     }
+  }
+  /* Map-only pins: smaller, no pulse, and below project pins so photo projects stay on top. */
+  .project-map__pin--small {
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+  }
+  .project-map__pin--small .project-map__dot {
+    width: 24px;
+    height: 24px;
+    border-width: 3px;
+    background: var(--color-pin);
+  }
+  .project-map__pin--small .project-map__dot::after {
+    content: none;
+  }
+  /* Places beyond the map area: an arrow just inside the edge, pointing toward the place, with a label. */
+  .edge-pin {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .edge-pin--right {
+    flex-direction: row-reverse;
+    transform: translate(calc(-100% + 9px), -50%);
+  }
+  .edge-pin--left {
+    transform: translate(-9px, -50%);
+  }
+  .edge-pin--top {
+    flex-direction: column;
+    transform: translate(-50%, -9px);
+  }
+  .edge-pin--bottom {
+    flex-direction: column-reverse;
+    transform: translate(-50%, calc(-100% + 9px));
+  }
+  .edge-pin__arrow {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--color-pin);
+    fill: none;
+    stroke: var(--color-pin-core);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    box-shadow:
+      0 0 0 1px var(--color-pin-ring),
+      var(--shadow-marker-sm);
+  }
+  .edge-pin__label {
+    display: grid;
+    padding: 0.2rem 0.45rem;
+    border-radius: 0.35rem;
+    background: var(--color-card);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-popover);
+    font-size: clamp(10px, 0.7cqw, 12px);
+    line-height: 1.25;
+  }
+  .edge-pin--right .edge-pin__label {
+    text-align: right;
+  }
+  .edge-pin__label span {
+    color: var(--color-ink-muted);
   }
   .project-map__pin:hover,
   .project-map__pin:focus-visible {

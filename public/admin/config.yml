@@ -58,6 +58,29 @@ collections:
       - { label: Hidden from site, name: draft, widget: boolean, default: false, hint: "Tick to hide this project without deleting it." }
       - { label: Description, name: body, widget: markdown }
 
+  - name: pins
+    label: Map pins
+    files:
+      - name: pins
+        label: Past work shown only as a map pin (no photos)
+        file: src/content/pins/pins.json
+        fields:
+          - label: Pins
+            name: pins
+            widget: list
+            summary: "{{fields.title}}, {{fields.area}}"
+            hint: "Small pins on the home page map for projects without photos. Places outside Hyderabad appear as arrows at the map edge. For a project with photos, add it under Projects instead."
+            fields:
+              - { label: Name, name: title, widget: string, hint: "e.g. Prestige Tranquil, or Individual Villa." }
+              - { label: Area or town, name: area, widget: string, hint: "e.g. Kokapet, or Sabbavaram, Visakhapatnam." }
+              - label: Map position
+                name: coordinates
+                widget: object
+                hint: "In Google Maps, right-click the building and copy the two numbers (latitude, longitude)."
+                fields:
+                  - { label: Latitude, name: lat, widget: number, value_type: float, min: -90, max: 90 }
+                  - { label: Longitude, name: lng, widget: number, value_type: float, min: -180, max: 180 }
+
   - name: pages
     label: Page text
     files:
@@ -91,7 +114,7 @@ collections:
                     media_folder: /src/assets/uploads
                     public_folder: ../../assets/uploads
                   - { label: Photo description, name: alt, widget: string, hint: "Describe what the photo shows, e.g. 'Dining room with a green wall'." }
-              - { label: Highlight band headline, name: highlight, widget: string, required: false, hint: "Large line in the band below Recent projects, e.g. '5+ years of experience. 200,000+ sft completed.' If empty, the For NRIs page title is used." }
+              - { label: Highlight band headline, name: highlight, widget: string, required: false, hint: "Large line in the band below Recent projects, e.g. '5+ years of experience. 200,000+ sft completed.' If empty, the band is hidden." }
           - name: projects
             label: Projects
             widget: object

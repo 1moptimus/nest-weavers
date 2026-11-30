@@ -39,6 +39,7 @@
 
   /* Shadows under map markers and popovers, and dark overlays (photo viewer, dialog backdrop). */
   --shadow-marker: 0 4px 12px rgb(0 0 0 / 0.45);
+  --shadow-marker-sm: 0 1px 2px rgb(0 0 0 / 0.35); /* tiny edge arrows: a wide blur would swamp them */
   --shadow-popover: 0 4px 16px rgb(0 0 0 / 0.18);
   --color-scrim: rgb(0 0 0 / 0.7);
   --color-overlay: rgb(0 0 0 / 0.92);

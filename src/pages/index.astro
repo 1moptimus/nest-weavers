@@ -1,5 +1,5 @@
 ---
-// Home: photo hero (carousel), recent projects (photo and text, alternating sides), an NRI band, then the project map.
+// Home: photo hero (carousel), recent projects (photo and text, alternating sides), an NRI band, an optional highlight band, then the project map.
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PhotoHero from '../components/PhotoHero.astro';
@@ -11,12 +11,10 @@ import { SITE } from '../lib/site.js';
 const home = await getEntry('pages', 'home');
 if (!home)
   throw new Error('Missing "home" entry in src/content/pages/pages.json');
-const nri = await getEntry('pages', 'nri-homeowners');
-if (!nri)
-  throw new Error(
-    'Missing "nri-homeowners" entry in src/content/pages/pages.json',
-  );
-const { heroTitle, heroText } = home.data;
+const { heroTitle, heroText, highlight } = home.data;
+
+// Map-only pins (no photos or project page), edited under Map pins in /admin.
+const mapPins = await getCollection('pins');
 
 // Drafts stay hidden from the site and the map.
 const projects = (await getCollection('projects', (p) => !p.data.draft)).sort(
@@ -104,36 +102,29 @@ const h2 =
     )
   }
 
-  <section
-    aria-labelledby="home-nri"
-    class="has-pattern mt-20 border-y border-[var(--color-accent-brown)] bg-[var(--color-hero-bg)] text-[var(--color-hero-ink)] sm:mt-28"
-    style="--pattern-opacity: var(--pattern-opacity-footer)"
-  >
-    <div
-      data-reveal
-      class="mx-auto grid max-w-6xl gap-6 px-4 py-16 sm:px-6 sm:py-24 md:grid-cols-12 md:items-end md:gap-10"
-    >
-      <h2 id="home-nri" class:list={[h2, 'md:col-span-6']}>
-        {home.data.highlight ?? nri.data.heroTitle}
-      </h2>
-      <div class="md:col-span-5 md:col-start-8">
-        <p class="leading-relaxed text-[var(--color-hero-text)]">
-          {nri.data.heroText}
-        </p>
-        <a href="/nri-homeowners/" class:list={[primary, 'mt-6']}>
-          How we work with NRI homeowners
-        </a>
-      </div>
-    </div>
-  </section>
+  {
+    highlight && (
+      <section
+        aria-label="Highlights"
+        class="has-pattern mt-20 border-y border-[var(--color-accent-brown)] bg-[var(--color-hero-bg)] text-[var(--color-hero-ink)] sm:mt-28"
+        style="--pattern-opacity: var(--pattern-opacity-footer)"
+      >
+        <div data-reveal class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+          <p class="mx-auto max-w-4xl text-center font-serif text-[clamp(2.5rem,7vw,5.5rem)] leading-[1.05] tracking-[-0.015em] text-balance">
+            {highlight}
+          </p>
+        </div>
+      </section>
+    )
+  }
 
   <!-- Full-bleed: outside the max-width container so the map runs edge to edge. -->
   <section aria-labelledby="map-heading" class="pt-20 sm:pt-28">
     <div data-reveal class="mx-auto max-w-6xl px-4 sm:px-6">
-      <h2 id="map-heading" class={h2}>Our projects in Hyderabad</h2>
+      <h2 id="map-heading" class={h2}>Our projects in Hyderabad and around</h2>
     </div>
     <div class="mt-8 sm:mt-10">
-      <ProjectMap projects={projects} />
+      <ProjectMap projects={projects} pins={mapPins} />
     </div>
   </section>
 </BaseLayout>
