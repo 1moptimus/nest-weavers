@@ -30,7 +30,7 @@ export const areas = [
   { name: 'Uppal', lat: 17.4025, lng: 78.5613 },
   { name: 'LB Nagar', lat: 17.3502, lng: 78.5511 },
   { name: 'Kompally', lat: 17.5355, lng: 78.5097 },
-  // West side, around the Villa 14 project. Coordinates from OpenStreetMap place nodes.
+  // West side, around the La Hacienda Villas projects. Coordinates from OpenStreetMap place nodes.
   { name: 'Patancheru', lat: 17.5286, lng: 78.2674, dx: 3.2, dy: 0.4 },
   { name: 'Ramachandrapuram', lat: 17.5119, lng: 78.2759 },
   { name: 'Pocharam', lat: 17.5452, lng: 78.2429 },
@@ -94,7 +94,7 @@ export const landmarks = [
     icon: 'lake',
     place: 'left',
   },
-  // A sprinkle of everyday places around Villa 14 (OpenStreetMap).
+  // A sprinkle of everyday places around La Hacienda Villas (OpenStreetMap).
   {
     name: 'The Gaudium School',
     lat: 17.4846,

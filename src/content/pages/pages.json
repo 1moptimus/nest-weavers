@@ -2,28 +2,28 @@
   "home": {
     "heroTitle": "Weaving Spaces, Creating Stories.",
     "heroText": "Unifying design vision and execution expertise through one seamless, end-to-end experience.",
-    "heroImage": "../../assets/uploads/villa-01-05.jpg",
-    "heroImageAlt": "Living room in Villa 01 with a stone feature wall, a carved wooden door and a coffered ceiling",
+    "heroImage": "../../assets/uploads/la-hacienda-a-05.jpg",
+    "heroImageAlt": "Living room in a 5,000 sft villa with a stone feature wall, a carved wooden door and a coffered ceiling",
     "heroSlides": [
       {
-        "image": "../../assets/uploads/villa-01-05.jpg",
-        "alt": "Living room in Villa 01 with a stone feature wall, a carved wooden door and a coffered ceiling"
+        "image": "../../assets/uploads/la-hacienda-a-05.jpg",
+        "alt": "Living room in a 5,000 sft villa with a stone feature wall, a carved wooden door and a coffered ceiling"
       },
       {
-        "image": "../../assets/uploads/villa-41-01.jpg",
-        "alt": "Dining room in Villa 41 with a living green wall, a skylight and pendant lights over the table"
+        "image": "../../assets/uploads/la-hacienda-c-01.jpg",
+        "alt": "Dining room in a 3,500 sft villa with a living green wall, a skylight and pendant lights over the table"
       },
       {
-        "image": "../../assets/uploads/villa-14-living.jpg",
-        "alt": "Living room in Villa 14 with a pink sofa and a carved stone wall panel"
+        "image": "../../assets/uploads/la-hacienda-b-living.jpg",
+        "alt": "Living room in a 5,000 sft villa with a pink sofa and a carved stone wall panel"
       },
       {
-        "image": "../../assets/uploads/villa-41-03.jpg",
-        "alt": "Double-height living room in Villa 41 with a large blue artwork and a grey sectional sofa"
+        "image": "../../assets/uploads/la-hacienda-c-03.jpg",
+        "alt": "Double-height living room in a 3,500 sft villa with a large blue artwork and a grey sectional sofa"
       },
       {
-        "image": "../../assets/uploads/villa-14-dining.jpg",
-        "alt": "Open dining area in Villa 14 with sage chairs, a round table and wooden display shelves"
+        "image": "../../assets/uploads/la-hacienda-b-dining.jpg",
+        "alt": "Open dining area in a 5,000 sft villa with sage chairs, a round table and wooden display shelves"
       }
     ],
     "highlight": "5+ years of experience. 200,000+ sft completed."
@@ -35,8 +35,8 @@
   "nri-homeowners": {
     "heroTitle": "Thousands of Miles Away. One Team You Can Trust.",
     "heroText": "Your dream home in India, designed and delivered by Nest Weavers. Premium turnkey interior design and execution for NRIs, in Hyderabad, Visakhapatnam and other major Indian cities.",
-    "heroImage": "../../assets/uploads/villa-01-08.jpg",
-    "heroImageAlt": "Balcony in Villa 01 with a traditional wooden swing in front of a terracotta jaali screen",
+    "heroImage": "../../assets/uploads/la-hacienda-a-08.jpg",
+    "heroImageAlt": "Balcony in a 5,000 sft villa with a traditional wooden swing in front of a terracotta jaali screen",
     "sections": [
       {
         "heading": "A home in India, even when you're miles away",
