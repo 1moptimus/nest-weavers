@@ -66,6 +66,8 @@ const pages = defineCollection({
         heroSlides: z
           .array(z.object({ image: image(), alt: z.string().trim().min(1) }))
           .default([]),
+        // Optional YouTube video (home page): plays muted and looped over the hero photos once it has started.
+        heroVideo: z.string().trim().optional(),
         // Optional headline for the highlighted band (home page), e.g. years of experience and area completed.
         highlight: z.string().optional(),
         sections: z.array(pageSection).default([]),

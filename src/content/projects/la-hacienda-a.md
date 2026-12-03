@@ -1,5 +1,5 @@
 ---
-title: "5,000 sft Villa A"
+title: "5,000 sft Villa"
 summary: "Placeholder summary. A residential villa interior by Nest Weavers; replace with the client's description."
 location: "Hyderabad"
 area: "La Hacienda Villas, BricMor"

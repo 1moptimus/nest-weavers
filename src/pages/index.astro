@@ -38,6 +38,10 @@ const heroSlides =
     : single
       ? [single]
       : [];
+// YouTube video ID from a pasted link (watch, youtu.be, shorts or embed) or a bare ID.
+const heroVideoId = home.data.heroVideo?.match(
+  /(?:v=|youtu\.be\/|shorts\/|embed\/|^)([\w-]{11})(?![\w-])/,
+)?.[1];
 const heroImage = heroSlides[0]?.image;
 const heroAlt = heroSlides[0]?.alt ?? '';
 
@@ -59,6 +63,7 @@ const h2 =
     heroSlides.length > 0 && (
       <PhotoHero
         slides={heroSlides}
+        videoId={heroVideoId}
         title={heroTitle}
         text={heroText}
         focus="62% 50%"

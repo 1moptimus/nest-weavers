@@ -114,6 +114,7 @@ collections:
                     media_folder: /src/assets/uploads
                     public_folder: ../../assets/uploads
                   - { label: Photo description, name: alt, widget: string, hint: "Describe what the photo shows, e.g. 'Dining room with a green wall'." }
+              - { label: Hero video (YouTube link), name: heroVideo, widget: string, required: false, hint: "Optional. Paste a YouTube video link, e.g. https://www.youtube.com/watch?v=PdlPA78tz4I. It plays silently on a loop at the top of the home page; the slideshow shows while it loads, and instead of it on devices that block autoplay. Clear it to show only the slideshow." }
               - { label: Highlight band headline, name: highlight, widget: string, required: false, hint: "Large line in the band below Recent projects, e.g. '5+ years of experience. 200,000+ sft completed.' If empty, the band is hidden." }
           - name: projects
             label: Projects

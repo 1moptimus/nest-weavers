@@ -24,11 +24,12 @@ const h2 =
   'font-serif text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.08] tracking-[-0.01em] text-balance';
 const focus =
   'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]';
-// Literal class names so Tailwind generates them.
+// Literal class names so Tailwind generates them. Five across only for title-only lists; paragraphs need wider columns.
 const lgCols: Record<number, string> = {
   2: 'lg:grid-cols-2',
   3: 'lg:grid-cols-3',
   4: 'lg:grid-cols-4',
+  5: 'lg:grid-cols-5',
 };
 // Heading beside the content on wide screens.
 const split = ['statements', 'band', 'faq'].includes(style);
@@ -149,7 +150,9 @@ const split = ['statements', 'band', 'faq'].includes(style);
             data-reveal-items
             class:list={[
               'mt-10 grid gap-x-8 gap-y-10 sm:mt-14 sm:grid-cols-2',
-              lgCols[Math.min(items.length, 4)] ?? 'lg:grid-cols-3',
+              lgCols[
+                Math.min(items.length, items.some((i) => i.text) ? 4 : 5)
+              ] ?? 'lg:grid-cols-3',
             ]}
           >
             {items.map((item) => (

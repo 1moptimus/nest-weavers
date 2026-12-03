@@ -27,38 +27,67 @@ const field =
   >
     <div class="md:col-span-4">
       <h2 class="font-serif text-[1.75rem] leading-tight">Studio details</h2>
-      <address class="mt-4 grid gap-2 not-italic">
-        <p>
-          {CONTACT.address}
-          <br />
+      <address
+        class="mt-6 divide-y divide-[var(--color-line)] rounded-lg border border-[var(--color-line)] bg-[var(--color-card)] not-italic"
+      >
+        <div class="p-5">
+          <p
+            class="text-xs tracking-[0.15em] text-[var(--color-accent-text)] uppercase"
+          >
+            Visit
+          </p>
+          <p class="mt-2 leading-relaxed">{CONTACT.address}</p>
           <a
             href={CONTACT.mapUrl}
             rel="noopener"
             target="_blank"
-            class="underline underline-offset-4"
+            class="mt-4 inline-block rounded-md border border-[var(--color-ink)] px-4 py-2 text-sm hover:bg-[var(--color-ink)] hover:text-[var(--color-surface)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
           >
             Get directions<span class="sr-only"> (opens in a new tab)</span>
           </a>
-        </p>
-        {
-          CONTACT.phones.map((n) => (
-            <p>
-              <a
-                href={`tel:${n.replace(/[^+\d]/g, '')}`}
-                class="underline-offset-4 hover:underline"
-              >
-                {n}
-              </a>
-            </p>
-          ))
-        }
-        <p>
-          <a
-            href={`mailto:${CONTACT.email}`}
-            class="underline-offset-4 hover:underline">{CONTACT.email}</a
+        </div>
+        <div class="p-5">
+          <p
+            class="text-xs tracking-[0.15em] text-[var(--color-accent-text)] uppercase"
           >
-        </p>
-        <p>{CONTACT.hours}</p>
+            Call
+          </p>
+          <ul class="mt-2 grid gap-1">
+            {
+              CONTACT.phones.map((n) => (
+                <li>
+                  <a
+                    href={`tel:${n.replace(/[^+\d]/g, '')}`}
+                    class="underline-offset-4 hover:underline"
+                  >
+                    {n}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="p-5">
+          <p
+            class="text-xs tracking-[0.15em] text-[var(--color-accent-text)] uppercase"
+          >
+            Email
+          </p>
+          <p class="mt-2 break-words">
+            <a
+              href={`mailto:${CONTACT.email}`}
+              class="underline-offset-4 hover:underline">{CONTACT.email}</a
+            >
+          </p>
+        </div>
+        <div class="p-5">
+          <p
+            class="text-xs tracking-[0.15em] text-[var(--color-accent-text)] uppercase"
+          >
+            Hours
+          </p>
+          <p class="mt-2">{CONTACT.hours}</p>
+        </div>
       </address>
     </div>
 

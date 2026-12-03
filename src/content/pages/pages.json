@@ -10,22 +10,23 @@
         "alt": "Living room in a 5,000 sft villa with a stone feature wall, a carved wooden door and a coffered ceiling"
       },
       {
-        "image": "../../assets/uploads/la-hacienda-c-01.jpg",
-        "alt": "Dining room in a 3,500 sft villa with a living green wall, a skylight and pendant lights over the table"
+        "image": "../../assets/uploads/la-hacienda-b-exterior.jpg",
+        "alt": "Front of a 5,000 sft villa at dusk, with a timber carport canopy and a lit entrance"
       },
       {
-        "image": "../../assets/uploads/la-hacienda-b-living.jpg",
-        "alt": "Living room in a 5,000 sft villa with a pink sofa and a carved stone wall panel"
+        "image": "../../assets/uploads/la-hacienda-b-dining.jpg",
+        "alt": "Open dining area in a 5,000 sft villa with sage chairs, a round table and wooden display shelves"
       },
       {
         "image": "../../assets/uploads/la-hacienda-c-03.jpg",
         "alt": "Double-height living room in a 3,500 sft villa with a large blue artwork and a grey sectional sofa"
       },
       {
-        "image": "../../assets/uploads/la-hacienda-b-dining.jpg",
-        "alt": "Open dining area in a 5,000 sft villa with sage chairs, a round table and wooden display shelves"
+        "image": "../../assets/uploads/la-hacienda-a-01.jpg",
+        "alt": "Dining area in a 5,000 sft villa with a glass home lift, a marble-topped table and a recessed ceiling"
       }
     ],
+    "heroVideo": "https://www.youtube.com/watch?v=PdlPA78tz4I",
     "highlight": "5+ years of experience. 200,000+ sft completed."
   },
   "projects": {
@@ -88,26 +89,18 @@
         "intro": "Distance should never mean uncertainty. A structured communication and approval process keeps you involved in every important decision, without having to manage the site yourself.",
         "style": "band",
         "items": [
-          {
-            "title": "Regular site progress photographs and videos"
-          },
-          {
-            "title": "Virtual meetings and design discussions"
-          },
+          { "title": "Transparent quotations and a documented scope of work" },
+          { "title": "Virtual meetings and design discussions" },
           {
             "title": "Drawings, layouts and material selections shared digitally"
           },
           {
-            "title": "Approval-based execution at key project milestones"
+            "title": "A dedicated founder-led point of contact for project coordination"
           },
-          {
-            "title": "Transparent quotations and a documented scope of work"
-          },
+          { "title": "Approval-based execution at key project milestones" },
+          { "title": "Regular site progress photographs and videos" },
           {
             "title": "Updates on progress, timelines and important site developments"
-          },
-          {
-            "title": "A dedicated point of contact for project coordination"
           }
         ]
       },
@@ -116,22 +109,11 @@
         "intro": "Whatever brings you back to your home in India, we plan the scope around it.",
         "style": "columns",
         "items": [
-          {
-            "title": "New villas",
-            "text": "Complete turnkey interiors for NRIs building a new villa."
-          },
-          {
-            "title": "Premium apartments",
-            "text": "Interior design and execution for apartments you own in India."
-          },
-          {
-            "title": "Ancestral homes",
-            "text": "Renovation and modernisation of the family home."
-          },
-          {
-            "title": "Ready for your visit",
-            "text": "Complete home readiness before you and your family arrive."
-          }
+          { "title": "Villa homes / individual luxury homes" },
+          { "title": "Premium apartments" },
+          { "title": "Renovation projects" },
+          { "title": "Farmhouses" },
+          { "title": "Ancestral homes" }
         ]
       },
       {
@@ -496,10 +478,12 @@
       {
         "label": "Estimated interior budget",
         "options": [
+          "₹20 lakh – ₹30 lakh",
           "₹30 lakh – ₹50 lakh",
           "₹50 lakh – ₹80 lakh",
           "₹80 lakh – ₹1 crore",
-          "Above ₹1 crore"
+          "Above ₹1 crore",
+          "Will discuss"
         ]
       }
     ]

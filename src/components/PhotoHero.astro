@@ -3,6 +3,8 @@
 // The panel uses the page surface colour, so text contrast never depends on the photo.
 // Optional children (e.g. call-to-action links) render below the intro text; slot="before" renders above the title.
 // Pass `slides` (two or more) instead of `image`/`alt` for a cross-fading carousel with pause, previous/next and dot controls.
+// Pass `videoId` (YouTube) to play that video muted and looped over the photos. It loads after the page, and only
+// shows once it is actually playing, so the photos stay as the poster and as the fallback where autoplay is blocked.
 import { Image } from 'astro:assets';
 
 export interface HeroSlide {
@@ -21,6 +23,8 @@ interface Props {
   text: string;
   /** CSS object-position for the crop, e.g. "70% 50%". */
   focus?: string;
+  /** YouTube video ID to play over the photos (home page). */
+  videoId?: string;
   /** Play the one-off load sequence (home page only). */
   intro?: boolean;
 }
@@ -32,6 +36,7 @@ const {
   title,
   text,
   focus = '50% 50%',
+  videoId,
   intro = false,
 } = Astro.props;
 
@@ -41,19 +46,26 @@ const slides: HeroSlide[] = slideProp?.length
     ? [{ image, alt }]
     : [];
 const carousel = slides.length > 1;
+// Controls (at least pause/play) whenever something moves.
+const animated = carousel || !!videoId;
 const control =
   'photo-hero__control focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]';
 ---
 
-<header class:list={['photo-hero', { 'photo-hero--intro': intro }]}>
+<header
+  class:list={[
+    'photo-hero',
+    { 'photo-hero--intro': intro, 'photo-hero--video': !!videoId },
+  ]}
+>
   <div
     class="photo-hero__media"
-    data-carousel={carousel ? '' : undefined}
-    role={carousel ? 'region' : undefined}
+    data-carousel={animated ? '' : undefined}
+    role={animated ? 'region' : undefined}
     aria-roledescription={carousel ? 'carousel' : undefined}
-    aria-label={carousel ? 'Project photos' : undefined}
+    aria-label={animated ? 'Project photos and video' : undefined}
   >
-    <div class="photo-hero__drift" aria-live={carousel ? 'off' : undefined}>
+    <div class="photo-hero__drift" aria-live={animated ? 'off' : undefined}>
       {
         slides.map((s, i) => (
           <Image
@@ -68,25 +80,36 @@ const control =
               { 'photo-hero__slide': carousel, 'is-active': i === 0 },
             ]}
             style={`object-position: ${focus}`}
-            data-slide={carousel ? '' : undefined}
+            data-slide={animated ? '' : undefined}
             aria-hidden={carousel && i > 0 ? 'true' : undefined}
           />
         ))
       }
+      {
+        videoId && (
+          <div
+            class="photo-hero__video"
+            data-video={videoId}
+            aria-hidden="true"
+          />
+        )
+      }
     </div>
     {
-      carousel && (
+      animated && (
         <div class="photo-hero__controls">
-          <button
-            type="button"
-            class={control}
-            data-prev
-            aria-label="Previous photo"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
-          </button>
+          {carousel && (
+            <button
+              type="button"
+              class={control}
+              data-prev
+              aria-label="Previous photo"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+            </button>
+          )}
           <button
             type="button"
             class={control}
@@ -105,27 +128,31 @@ const control =
               <path d="M8 5l11 7-11 7z" />
             </svg>
           </button>
-          <button
-            type="button"
-            class={control}
-            data-next
-            aria-label="Next photo"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-          <div class="photo-hero__dots">
-            {slides.map((_, i) => (
-              <button
-                type="button"
-                class="photo-hero__dot focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
-                data-dot={i}
-                aria-label={`Show photo ${i + 1} of ${slides.length}`}
-                aria-current={i === 0 ? 'true' : undefined}
-              />
-            ))}
-          </div>
+          {carousel && (
+            <button
+              type="button"
+              class={control}
+              data-next
+              aria-label="Next photo"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          )}
+          {carousel && (
+            <div class="photo-hero__dots">
+              {slides.map((_, i) => (
+                <button
+                  type="button"
+                  class="photo-hero__dot focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+                  data-dot={i}
+                  aria-label={`Show photo ${i + 1} of ${slides.length}`}
+                  aria-current={i === 0 ? 'true' : undefined}
+                />
+              ))}
+            </div>
+          )}
         </div>
       )
     }
@@ -149,7 +176,10 @@ const control =
 
 <script>
   // Hero carousel: auto-advances unless the visitor prefers reduced motion, pauses on request,
-  // while hovered or focused, and while the tab is hidden.
+  // while a keyboard user is on its controls, and while the tab is hidden.
+  // Hero video: a muted, looping YouTube embed added after the page has loaded (never with reduced motion or
+  // data saver). The photos stay until YouTube reports it is playing; then the video fades in, the slideshow
+  // stops, and the pause button controls the video. Uses YouTube's postMessage protocol, so no extra script.
   const INTERVAL = 5500;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -164,6 +194,13 @@ const control =
     let stopped = reduce.matches; // the visitor's choice (or reduced motion)
     let held = false; // hover / focus / hidden tab
     let timer: number | undefined;
+    let videoOn = false; // the video is playing and shown
+    let frame: HTMLIFrameElement | undefined;
+    const command = (func: 'playVideo' | 'pauseVideo') =>
+      frame?.contentWindow?.postMessage(
+        JSON.stringify({ event: 'command', func, args: [] }),
+        '*',
+      );
 
     const show = (next: number) => {
       index = (next + slides.length) % slides.length;
@@ -181,13 +218,14 @@ const control =
     const schedule = () => {
       window.clearInterval(timer);
       timer = undefined;
-      if (!stopped && !held)
+      if (!stopped && !held && !videoOn)
         timer = window.setInterval(() => show(index + 1), INTERVAL);
     };
     const render = () => {
+      const what = videoOn ? 'video' : 'slideshow';
       toggle.setAttribute(
         'aria-label',
-        stopped ? 'Play slideshow' : 'Pause slideshow',
+        stopped ? `Play ${what}` : `Pause ${what}`,
       );
       toggle
         .querySelector('[data-icon-pause]')!
@@ -206,28 +244,95 @@ const control =
     };
 
     root
-      .querySelector('[data-prev]')!
-      .addEventListener('click', () => go(index - 1));
+      .querySelector('[data-prev]')
+      ?.addEventListener('click', () => go(index - 1));
     root
-      .querySelector('[data-next]')!
-      .addEventListener('click', () => go(index + 1));
+      .querySelector('[data-next]')
+      ?.addEventListener('click', () => go(index + 1));
     dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
     toggle.addEventListener('click', () => {
       stopped = !stopped;
+      if (videoOn) command(stopped ? 'pauseVideo' : 'playVideo');
       render();
     });
     const hold = (on: boolean) => {
       held = on;
       schedule();
     };
-    root.addEventListener('pointerenter', () => hold(true));
-    root.addEventListener('pointerleave', () => hold(false));
-    root.addEventListener('focusin', () => hold(true));
+    // Hold only while a keyboard user is on the controls. No pause on hover or tap: the hero fills the screen,
+    // so the pointer usually rests on it, and a tapped control keeps focus, which stopped the slideshow for good.
+    root.addEventListener('focusin', (e) =>
+      hold((e.target as HTMLElement).matches(':focus-visible')),
+    );
     root.addEventListener('focusout', (e) => {
       if (!root.contains(e.relatedTarget as Node | null)) hold(false);
     });
     document.addEventListener('visibilitychange', () => hold(document.hidden));
     render();
+
+    const videoBox = root.querySelector<HTMLElement>('[data-video]');
+    const saveData = (navigator as { connection?: { saveData?: boolean } })
+      .connection?.saveData;
+    if (videoBox && !reduce.matches && !saveData) {
+      const id = videoBox.dataset.video!;
+      const startVideo = () => {
+        const params = new URLSearchParams({
+          autoplay: '1',
+          mute: '1',
+          loop: '1',
+          playlist: id, // needed for loop
+          controls: '0',
+          playsinline: '1',
+          rel: '0',
+          disablekb: '1',
+          iv_load_policy: '3',
+          enablejsapi: '1',
+          origin: location.origin,
+        });
+        frame = document.createElement('iframe');
+        frame.src = `https://www.youtube-nocookie.com/embed/${id}?${params}`;
+        frame.title = 'Nest Weavers project video';
+        frame.tabIndex = -1;
+        frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        // Ask the player to send its state (the iframe API handshake).
+        frame.addEventListener('load', () =>
+          frame!.contentWindow?.postMessage(
+            JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }),
+            '*',
+          ),
+        );
+        window.addEventListener('message', (e) => {
+          if (e.source !== frame!.contentWindow || typeof e.data !== 'string')
+            return;
+          let data: { event?: string; info?: unknown };
+          try {
+            data = JSON.parse(e.data);
+          } catch {
+            return;
+          }
+          const state =
+            data.event === 'onStateChange'
+              ? data.info
+              : (data.info as { playerState?: number } | undefined)
+                  ?.playerState;
+          if (state === 1 && !videoOn) {
+            videoOn = true;
+            // YouTube shows its title and buttons for the first seconds of playback: reveal after they fade.
+            window.setTimeout(() => {
+              root.classList.add('is-video');
+              if (stopped) command('pauseVideo');
+              render();
+            }, 3000);
+          }
+        });
+        videoBox.append(frame);
+      };
+      // After the page (and its first photo) has loaded, so the video never slows the first view.
+      const later = () => window.setTimeout(startVideo, 800);
+      if (document.readyState === 'complete') later();
+      else window.addEventListener('load', later, { once: true });
+    }
   }
 </script>
 
@@ -268,12 +373,47 @@ const control =
       transition: opacity 1s ease;
     }
   }
+  /* Video: above the photos, hidden until it is playing. Sized to cover the frame like object-fit: cover, and
+     slightly enlarged to crop YouTube's title bar. Not interactive: the pause button controls it. */
+  .photo-hero__video {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    container-type: size;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .photo-hero__video :global(iframe) {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100cqw, 177.78cqh);
+    height: max(56.25cqw, 100cqh);
+    translate: -50% -50%;
+    scale: 1.2;
+    border: 0;
+  }
+  .is-video .photo-hero__video {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .photo-hero__video {
+      transition: opacity 1.2s ease;
+    }
+  }
+  /* Only pause/play applies to the video. */
+  .is-video [data-prev],
+  .is-video [data-next],
+  .is-video .photo-hero__dots {
+    display: none;
+  }
   /* Controls sit on solid chips, so they stay legible on any photo. Above the overlapping panel on mobile. */
   .photo-hero__controls {
     position: absolute;
     right: 1rem;
     bottom: 5rem;
-    z-index: 2;
+    z-index: 3;
     display: flex;
     align-items: center;
     gap: 0.375rem;
@@ -393,6 +533,31 @@ const control =
     .photo-hero__panel {
       --bleed: clamp(1.5rem, (100vw - 72rem) / 2 + 1.5rem, 3rem);
       padding: 2.75rem 3rem 0.75rem var(--bleed);
+    }
+  }
+
+  /* With a video, a smaller title panel that covers less of the footage: smaller type, tighter padding,
+     and it overlaps only the bottom 7rem of the frame on wide screens. */
+  .photo-hero--video .photo-hero__panel {
+    max-width: calc(30rem + var(--bleed));
+  }
+  .photo-hero--video .photo-hero__title {
+    font-size: clamp(2rem, 4.2vw, 3.25rem);
+  }
+  .photo-hero--video .photo-hero__text {
+    max-width: 27rem;
+    margin-top: 0.875rem;
+    font-size: 1rem;
+  }
+  @media (min-width: 768px) {
+    .photo-hero--video .photo-hero__wrap {
+      margin-top: -7rem;
+    }
+    .photo-hero--video .photo-hero__panel {
+      padding: 2rem 2.25rem 0.5rem var(--bleed);
+    }
+    .photo-hero--video .photo-hero__controls {
+      bottom: 8.5rem;
     }
   }
 
