@@ -3,7 +3,8 @@
 // The panel uses the page surface colour, so text contrast never depends on the photo.
 // Optional children (e.g. call-to-action links) render below the intro text; slot="before" renders above the title.
 // Pass `slides` (two or more) instead of `image`/`alt` for a cross-fading carousel with pause, previous/next and dot controls.
-// Pass `videoId` (YouTube) to play that video muted and looped over the photos. It loads after the page, and only
+// Pass `videoId` (YouTube) to play that video muted and looped over the photos, from `videoStart` seconds (each loop
+// restarts there too), with captions off. It loads after the page, and only
 // shows once it is actually playing, so the photos stay as the poster and as the fallback where autoplay is blocked.
 import { Image } from 'astro:assets';
 
@@ -25,6 +26,8 @@ interface Props {
   focus?: string;
   /** YouTube video ID to play over the photos (home page). */
   videoId?: string;
+  /** Second of the video to start (and loop back) from. */
+  videoStart?: number;
   /** Play the one-off load sequence (home page only). */
   intro?: boolean;
 }
@@ -37,6 +40,7 @@ const {
   text,
   focus = '50% 50%',
   videoId,
+  videoStart = 0,
   intro = false,
 } = Astro.props;
 
@@ -90,6 +94,7 @@ const control =
           <div
             class="photo-hero__video"
             data-video={videoId}
+            data-video-start={videoStart || undefined}
             aria-hidden="true"
           />
         )
@@ -177,7 +182,7 @@ const control =
 <script>
   // Hero carousel: auto-advances unless the visitor prefers reduced motion, pauses on request,
   // while a keyboard user is on its controls, and while the tab is hidden.
-  // Hero video: a muted, looping YouTube embed added after the page has loaded (never with reduced motion or
+  // Hero video: a muted, looping YouTube embed (from its start point, captions off) added after the page has loaded (never with reduced motion or
   // data saver). The photos stay until YouTube reports it is playing; then the video fades in, the slideshow
   // stops, and the pause button controls the video. Uses YouTube's postMessage protocol, so no extra script.
   const INTERVAL = 5500;
@@ -196,9 +201,12 @@ const control =
     let timer: number | undefined;
     let videoOn = false; // the video is playing and shown
     let frame: HTMLIFrameElement | undefined;
-    const command = (func: 'playVideo' | 'pauseVideo') =>
+    const command = (
+      func: 'playVideo' | 'pauseVideo' | 'seekTo' | 'unloadModule' | 'mute',
+      args: unknown[] = [],
+    ) =>
       frame?.contentWindow?.postMessage(
-        JSON.stringify({ event: 'command', func, args: [] }),
+        JSON.stringify({ event: 'command', func, args }),
         '*',
       );
 
@@ -275,12 +283,17 @@ const control =
       .connection?.saveData;
     if (videoBox && !reduce.matches && !saveData) {
       const id = videoBox.dataset.video!;
+      const start = Number(videoBox.dataset.videoStart) || 0;
+      let lastState: unknown;
       const startVideo = () => {
+        // No `loop` parameter: YouTube's own loop restarts from 0, so the end of the video is caught below and
+        // sent back to `start` instead. cc_load_policy 0 keeps captions off unless the visitor forces them on;
+        // they are also unloaded once playing, below.
         const params = new URLSearchParams({
           autoplay: '1',
           mute: '1',
-          loop: '1',
-          playlist: id, // needed for loop
+          start: String(start),
+          cc_load_policy: '0',
           controls: '0',
           playsinline: '1',
           rel: '0',
@@ -295,16 +308,33 @@ const control =
         frame.tabIndex = -1;
         frame.allow = 'autoplay; encrypted-media; picture-in-picture';
         frame.referrerPolicy = 'strict-origin-when-cross-origin';
-        // Ask the player to send its state (the iframe API handshake).
-        frame.addEventListener('load', () =>
+        // Ask the player to send its state (the iframe API handshake). Repeated until it answers, as YouTube's own
+        // API does: on slower phones the player is not listening yet when the frame's load event fires, and a
+        // single missed handshake left the video playing unseen behind the photos.
+        let heard = false;
+        let tries = 0;
+        let handshake: number | undefined;
+        const listen = () => {
+          if (heard || ++tries > 40) return window.clearInterval(handshake);
           frame!.contentWindow?.postMessage(
             JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }),
             '*',
-          ),
-        );
+          );
+        };
+        frame.addEventListener('load', () => {
+          listen();
+          handshake = window.setInterval(listen, 250);
+        });
         window.addEventListener('message', (e) => {
           if (e.source !== frame!.contentWindow || typeof e.data !== 'string')
             return;
+          if (!heard) {
+            heard = true;
+            window.clearInterval(handshake);
+            // Some mobile browsers ignore the autoplay parameter but allow a muted play through the API.
+            command('mute');
+            if (!stopped) command('playVideo');
+          }
           let data: { event?: string; info?: unknown };
           try {
             data = JSON.parse(e.data);
@@ -316,7 +346,14 @@ const control =
               ? data.info
               : (data.info as { playerState?: number } | undefined)
                   ?.playerState;
+          // Ended (0): loop back to the start point.
+          if (state === 0 && lastState !== 0) {
+            command('seekTo', [start, true]);
+            command('playVideo');
+          }
+          if (state !== undefined) lastState = state;
           if (state === 1 && !videoOn) {
+            command('unloadModule', ['captions']);
             videoOn = true;
             // YouTube shows its title and buttons for the first seconds of playback: reveal after they fade.
             window.setTimeout(() => {
@@ -540,6 +577,12 @@ const control =
      and it overlaps only the bottom 7rem of the frame on wide screens. */
   .photo-hero--video .photo-hero__panel {
     max-width: calc(30rem + var(--bleed));
+  }
+  /* On phones a tall frame shows only a narrow middle strip of the 16:9 video: keep it no taller than wide. */
+  @media (max-width: 767px) {
+    .photo-hero--video .photo-hero__media {
+      height: min(clamp(20rem, 58svh, 36rem), 90vw);
+    }
   }
   .photo-hero--video .photo-hero__title {
     font-size: clamp(2rem, 4.2vw, 3.25rem);

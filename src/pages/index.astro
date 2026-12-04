@@ -1,9 +1,8 @@
 ---
-// Home: photo hero (carousel), recent projects (photo and text, alternating sides), an NRI band, an optional highlight band, then the project map.
+// Home: photo hero (carousel or video), recent projects (photo and text, alternating sides), then an optional highlight band.
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PhotoHero from '../components/PhotoHero.astro';
-import ProjectMap from '../components/ProjectMap.astro';
 import ProjectRows from '../components/ProjectRows.astro';
 import { SITE } from '../lib/site.js';
 
@@ -13,10 +12,7 @@ if (!home)
   throw new Error('Missing "home" entry in src/content/pages/pages.json');
 const { heroTitle, heroText, highlight } = home.data;
 
-// Map-only pins (no photos or project page), edited under Map pins in /admin.
-const mapPins = await getCollection('pins');
-
-// Drafts stay hidden from the site and the map.
+// Drafts stay hidden from the site.
 const projects = (await getCollection('projects', (p) => !p.data.draft)).sort(
   (a, b) => a.data.order - b.data.order,
 );
@@ -42,6 +38,15 @@ const heroSlides =
 const heroVideoId = home.data.heroVideo?.match(
   /(?:v=|youtu\.be\/|shorts\/|embed\/|^)([\w-]{11})(?![\w-])/,
 )?.[1];
+// Start point from the link's t= or start= value (YouTube's "share at" links): 22, 22s or 1m05s.
+const startMatch = home.data.heroVideo?.match(
+  /[?&](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(\d+)?s?(?:&|$)/,
+);
+const heroVideoStart = startMatch
+  ? Number(startMatch[1] ?? 0) * 3600 +
+    Number(startMatch[2] ?? 0) * 60 +
+    Number(startMatch[3] ?? 0)
+  : 0;
 const heroImage = heroSlides[0]?.image;
 const heroAlt = heroSlides[0]?.alt ?? '';
 
@@ -64,6 +69,7 @@ const h2 =
       <PhotoHero
         slides={heroSlides}
         videoId={heroVideoId}
+        videoStart={heroVideoStart}
         title={heroTitle}
         text={heroText}
         focus="62% 50%"
@@ -122,14 +128,4 @@ const h2 =
       </section>
     )
   }
-
-  <!-- Full-bleed: outside the max-width container so the map runs edge to edge. -->
-  <section aria-labelledby="map-heading" class="pt-20 sm:pt-28">
-    <div data-reveal class="mx-auto max-w-6xl px-4 sm:px-6">
-      <h2 id="map-heading" class={h2}>Our projects in Hyderabad and around</h2>
-    </div>
-    <div class="mt-8 sm:mt-10">
-      <ProjectMap projects={projects} pins={mapPins} />
-    </div>
-  </section>
 </BaseLayout>

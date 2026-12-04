@@ -3,7 +3,8 @@ import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import PageSections from '../components/PageSections.astro';
-import PlaceholderImage from '../components/PlaceholderImage.astro';
+import { Image } from 'astro:assets';
+import foundersPhoto from '../assets/founders.jpg';
 
 const page = await getEntry('pages', 'about-us');
 if (!page)
@@ -16,9 +17,12 @@ const { heroTitle, heroText, sections } = page.data;
   <section
     class="mx-auto grid max-w-6xl gap-8 px-4 pt-14 sm:px-6 sm:pt-20 md:grid-cols-2 md:items-center md:gap-12"
   >
-    <PlaceholderImage
-      label="Placeholder photo: studio or founders"
-      aspect="aspect-[4/5]"
+    <Image
+      src={foundersPhoto}
+      alt="The three founders of Nest Weavers, in suits, standing together in a bright office"
+      widths={[480, 720, 960, 1312]}
+      sizes="(min-width: 768px) 36rem, 100vw"
+      class="h-auto w-full rounded-lg"
     />
     <div class="space-y-4">
       <h2
