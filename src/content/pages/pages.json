@@ -107,7 +107,7 @@
       {
         "heading": "Homes we take care of",
         "intro": "Whatever brings you back to your home in India, we plan the scope around it.",
-        "style": "columns",
+        "style": "tiles",
         "items": [
           { "title": "Villa homes / individual luxury homes" },
           { "title": "Premium apartments" },
@@ -326,8 +326,14 @@
     ]
   },
   "about-us": {
-    "heroTitle": "About Us",
-    "heroText": "Placeholder: the story of the studio in a sentence or two. Replace with approved copy.",
+    "heroTitle": "About Nest Weavers",
+    "heroText": "Design with Vision. Execution with Integrity.",
+    "story": [
+      "Founded in 2021 by three young professionals united by a shared vision, Nest Weavers was established to bring a more organised, transparent and dependable approach to the interior design and execution industry. We envisioned a single-window system where design, planning, procurement, coordination and execution come together through one accountable team, eliminating the complexities that often accompany interior projects.",
+      "In an industry where fragmented responsibilities, unclear quotations, hidden costs, unreliable commitments and communication gaps can make the process overwhelming, we set out to create a different experience. At Nest Weavers, transparency is not an added feature; it is the foundation of how we operate. From clearly documented scopes and detailed quotations to structured communication channels, defined terms and continuous project updates, every stage is approached with clarity and accountability. Our commitment is to minimise uncertainties, maintain financial transparency and deliver a process our clients can trust.",
+      "Our expertise lies in luxury and bespoke residential projects, including independent villas, bungalows, premium apartments, gated communities, farmhouses, weekend homes and renovations. We also have a dedicated focus on supporting NRIs and overseas homeowners building or transforming their homes in India. Understanding the challenges of managing a project from another country, we place particular emphasis on documentation, proactive communication, coordinated execution and consistent follow-through.",
+      "We believe that creating a home should be an exciting experience, not an exhausting responsibility. By bringing every aspect of the project under one coordinated system, we allow our clients to step back from the everyday complexities of execution and focus on what truly matters to them. At Nest Weavers, we don't just create interiors; we create a more reassuring, structured and rewarding journey towards the space our clients envision."
+    ],
     "sections": [
       {
         "heading": "Who we work with",

@@ -9,38 +9,33 @@ import foundersPhoto from '../assets/founders.jpg';
 const page = await getEntry('pages', 'about-us');
 if (!page)
   throw new Error('Missing "about-us" entry in src/content/pages/pages.json');
-const { heroTitle, heroText, sections } = page.data;
+const { heroTitle, heroText, story, sections } = page.data;
+// Search description: the story's opening sentence, which says what the studio is; the intro is a short tagline.
+const description = story[0]?.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? heroText;
 ---
 
-<BaseLayout title={heroTitle} description={heroText}>
+<BaseLayout title={heroTitle} description={description}>
   <PageHeader title={heroTitle} text={heroText} />
   <section
-    class="mx-auto grid max-w-6xl gap-8 px-4 pt-14 sm:px-6 sm:pt-20 md:grid-cols-2 md:items-center md:gap-12"
+    aria-label="Our story"
+    class="mx-auto grid max-w-6xl gap-8 px-4 pt-14 sm:px-6 sm:pt-20 md:grid-cols-2 md:items-start md:gap-12"
   >
     <Image
       src={foundersPhoto}
       alt="The three founders of Nest Weavers, in suits, standing together in a bright office"
       widths={[480, 720, 960, 1312]}
       sizes="(min-width: 768px) 36rem, 100vw"
-      class="h-auto w-full rounded-lg"
+      class="h-auto w-full rounded-lg md:sticky md:top-28"
     />
-    <div class="space-y-4">
-      <h2
-        class="font-serif text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.08] tracking-[-0.01em] text-balance"
-      >
-        Placeholder: our story
-      </h2>
-      <p>
-        Placeholder paragraph. The client will supply the story of how Nest
-        Weavers began, what the studio believes in, and how the team works with
-        homeowners.
-      </p>
-      <p>
-        Placeholder paragraph. A second block of copy can cover the design
-        approach: earthy materials, natural light, and spaces that feel lived
-        in.
-      </p>
-    </div>
+    {
+      story.length > 0 && (
+        <div class="space-y-5 text-pretty">
+          {story.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+      )
+    }
   </section>
   <PageSections sections={sections} />
 </BaseLayout>

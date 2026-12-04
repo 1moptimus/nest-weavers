@@ -31,12 +31,16 @@ Contrast: brown on off-white is about 3.5:1 (large text and graphics only). Sky 
 
 The site is light only (dark mode was removed at the client's request, November 2026). Colours are tokens in `src/styles.css` (`:root`); components must only use tokens.
 
-| Token                                    | Value                 |
-| ---------------------------------------- | --------------------- |
-| `--color-surface`                        | `#efeae6`             |
-| `--color-ink`                            | `#2b2623`             |
-| `--color-accent-text` (small brown text) | `#725540`             |
-| Hero / footer background                 | `#e8e1da` / `#e3dbd3` |
+| Token                                    | Value                  |
+| ---------------------------------------- | ---------------------- |
+| `--color-surface`                        | `#efeae6`              |
+| `--color-ink`                            | `#2b2623`              |
+| `--color-accent-text` (small brown text) | `#725540`              |
+| Hero / footer background                 | `#e8e1da` / `#e3dbd3`  |
+| Cards and tiles (`--color-card`)         | `#e2d9d1` (brown tint) |
+| Alternate tiles (`--color-card-alt`)     | `#d4dbe5` (sky tint)   |
+
+No plain white surfaces: cards and tiles use tints of the brand brown and sky blue (client request, 2026-12-04). Form fields stay white for legibility.
 
 All text pairs were measured at 5.0:1 or better.
 

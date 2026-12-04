@@ -40,6 +40,7 @@ const pageSection = z.object({
       'list',
       'statements',
       'columns',
+      'tiles',
       'rows',
       'band',
       'timeline',
@@ -70,6 +71,8 @@ const pages = defineCollection({
         heroVideo: z.string().trim().optional(),
         // Optional headline for the highlighted band (home page), e.g. years of experience and area completed.
         highlight: z.string().optional(),
+        // Optional long-form text in paragraphs (about page: the studio's story, beside the founders photo).
+        story: z.array(z.string().trim().min(1)).default([]),
         sections: z.array(pageSection).default([]),
         // Optional dropdowns on a form (used by the contact page). The label is also the field name in the enquiry email.
         enquiryFields: z

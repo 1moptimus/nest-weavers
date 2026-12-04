@@ -612,9 +612,15 @@ const control =
     .photo-hero--intro .photo-hero__panel {
       animation: panel-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s both;
     }
-    /* Hold the intro while the page loader covers it, so it plays as the page is revealed. */
+    /* Hold the intro while the page loader (or the page-to-page bird) covers it, so it plays as the page is revealed. */
     :global(html.loader:not(.loader-done)) .photo-hero--intro .photo-hero__img,
     :global(html.loader:not(.loader-done))
+      .photo-hero--intro
+      .photo-hero__panel,
+    :global(html.page-bird-on:not(.page-bird-done))
+      .photo-hero--intro
+      .photo-hero__img,
+    :global(html.page-bird-on:not(.page-bird-done))
       .photo-hero--intro
       .photo-hero__panel {
       animation-play-state: paused;

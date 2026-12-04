@@ -22,8 +22,10 @@
   color-scheme: light;
   --color-surface: #efeae6; /* page background: warm off-white */
   --color-ink: #2b2623; /* body text */
-  --color-ink-muted: #6b625b;
-  --color-card: #ffffff;
+  --color-ink-muted: #625952; /* 4.9:1 or better on the page, the card tints and the footer */
+  /* Tiles and cards: light tints of the brand colours over the page background (no plain white). */
+  --color-card: #e2d9d1; /* brand brown at 14% over --color-surface */
+  --color-card-alt: #d4dbe5; /* brand sky blue at 35% over --color-surface; alternates with --color-card in tiles */
   --color-field: #ffffff;
   --color-line: rgb(43 38 35 / 0.12);
   --color-accent-text: #725540; /* brown that passes AA for small text */

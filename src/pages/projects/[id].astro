@@ -62,7 +62,10 @@ const photos = (await getProjectPhotos(project)).slice(cover ? 1 : 0);
       <div><dt class="meta-label">Year</dt><dd>{year}</dd></div>
       <div><dt class="meta-label">Category</dt><dd>{category}</dd></div>
     </dl>
-    <div class="max-w-[38rem] leading-relaxed md:col-span-8 md:col-start-5">
+    <!-- The project's Markdown description: paragraphs spaced, and a ## line as a serif subheading. -->
+    <div
+      class="max-w-[38rem] space-y-4 leading-relaxed text-pretty md:col-span-8 md:col-start-5 [&_h2]:font-serif [&_h2]:text-[clamp(1.375rem,2.4vw,1.75rem)] [&_h2]:leading-snug [&_h2]:text-balance"
+    >
       <Content />
     </div>
   </div>

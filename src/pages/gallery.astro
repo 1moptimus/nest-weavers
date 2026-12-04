@@ -208,7 +208,10 @@ const shareImage = groups[0]?.photos[0]?.img;
     white-space: nowrap;
   }
   .chip:hover {
-    background: var(--color-hover-tint);
+    /* The brown wash over the chip's own tint, so hover always reads darker. */
+    background:
+      linear-gradient(var(--color-hover-tint), var(--color-hover-tint)),
+      var(--color-card);
   }
   .chip[aria-pressed='true'] {
     background: var(--color-ink);
