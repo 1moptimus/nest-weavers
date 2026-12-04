@@ -155,6 +155,7 @@ collections:
                       - { label: Large statements (short lines, no text), value: statements }
                       - { label: Columns (title and text side by side), value: columns }
                       - { label: Tiles (a grid of titled tiles), value: tiles }
+                      - { label: Questions (speech bubbles), value: questions }
                       - { label: Rows (title left, text right), value: rows }
                       - { label: Highlighted band (checklist on the pattern), value: band }
                       - { label: Timeline (numbered stages), value: timeline }
@@ -194,6 +195,7 @@ collections:
                       - { label: Large statements (short lines, no text), value: statements }
                       - { label: Columns (title and text side by side), value: columns }
                       - { label: Tiles (a grid of titled tiles), value: tiles }
+                      - { label: Questions (speech bubbles), value: questions }
                       - { label: Rows (title left, text right), value: rows }
                       - { label: Highlighted band (checklist on the pattern), value: band }
                       - { label: Timeline (numbered stages), value: timeline }
@@ -240,6 +242,7 @@ collections:
                       - { label: Large statements (short lines, no text), value: statements }
                       - { label: Columns (title and text side by side), value: columns }
                       - { label: Tiles (a grid of titled tiles), value: tiles }
+                      - { label: Questions (speech bubbles), value: questions }
                       - { label: Rows (title left, text right), value: rows }
                       - { label: Highlighted band (checklist on the pattern), value: band }
                       - { label: Timeline (numbered stages), value: timeline }
@@ -285,6 +288,7 @@ collections:
                       - { label: Large statements (short lines, no text), value: statements }
                       - { label: Columns (title and text side by side), value: columns }
                       - { label: Tiles (a grid of titled tiles), value: tiles }
+                      - { label: Questions (speech bubbles), value: questions }
                       - { label: Rows (title left, text right), value: rows }
                       - { label: Highlighted band (checklist on the pattern), value: band }
                       - { label: Timeline (numbered stages), value: timeline }

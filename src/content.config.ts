@@ -41,6 +41,7 @@ const pageSection = z.object({
       'statements',
       'columns',
       'tiles',
+      'questions',
       'rows',
       'band',
       'timeline',

@@ -1,6 +1,6 @@
 ---
 // One left-aligned content section from the "pages" collection, in one of the editorial layouts:
-// statements (large lines), columns, tiles (a mosaic of titled tiles), rows, band (checklist on the brand pattern), timeline (numbered stages),
+// statements (large lines), columns, tiles (a mosaic of titled tiles), questions (speech bubbles), rows, band (checklist on the brand pattern), timeline (numbered stages),
 // faq (expandable questions) or closing (large message with a button). Used by PageSections.astro.
 import type { CollectionEntry } from 'astro:content';
 
@@ -42,7 +42,7 @@ const tileSpan = (i: number, n: number) => {
   ];
 };
 // Heading beside the content on wide screens.
-const split = ['statements', 'band', 'faq'].includes(style);
+const split = ['statements', 'questions', 'band', 'faq'].includes(style);
 ---
 
 {
@@ -176,6 +176,35 @@ const split = ['statements', 'band', 'faq'].includes(style);
           </ul>
         )}
 
+        {items.length > 0 && style === 'questions' && (
+          // Speech bubbles, alternating left (brown tint) and right (sky tint), each with a small tail at its lower
+          // corner, like messages from a homeowner abroad.
+          <ul
+            data-reveal-items
+            class="mt-10 flex flex-col gap-4 md:col-span-7 md:mt-0 sm:gap-5"
+          >
+            {items.map((item, i) => (
+              <li
+                class:list={[
+                  'bubble relative max-w-[88%] rounded-2xl px-5 py-4 shadow-[var(--card-shadow)] sm:max-w-[30rem] sm:px-6 sm:py-5',
+                  i % 2 === 0
+                    ? 'bubble--left self-start rounded-bl-sm bg-[var(--color-card)]'
+                    : 'bubble--right self-end rounded-br-sm bg-[var(--color-card-alt)]',
+                ]}
+              >
+                <p class="font-serif text-[clamp(1.25rem,2.1vw,1.5rem)] leading-snug text-pretty">
+                  {item.title}
+                </p>
+                {item.text && (
+                  <p class="mt-1 text-base text-[var(--color-ink-muted)]">
+                    {item.text}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+
         {items.length > 0 && style === 'tiles' && (
           <ul
             data-reveal-items
@@ -304,6 +333,23 @@ const split = ['statements', 'band', 'faq'].includes(style);
     .tile::after {
       transition: transform 0.4s ease;
     }
+  }
+  /* Question bubbles: a small tail at the lower outer corner, in the bubble's own colour. */
+  .bubble::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: 1.125rem;
+    height: 1rem;
+    background: inherit;
+  }
+  .bubble--left::after {
+    left: -0.625rem;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+  .bubble--right::after {
+    right: -0.625rem;
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
   }
   .faq[open] .faq__icon {
     transform: rotate(45deg);
