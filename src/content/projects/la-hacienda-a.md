@@ -19,6 +19,9 @@ gallery:
   - ../../assets/uploads/la-hacienda-a-07.jpg
   - ../../assets/uploads/la-hacienda-a-08.jpg
   - ../../assets/uploads/la-hacienda-a-09.jpg
+  - ../../assets/uploads/la-hacienda-a-10.jpg
+  - ../../assets/uploads/la-hacienda-a-11.jpg
+  - ../../assets/uploads/la-hacienda-a-12.jpg
 order: 2
 draft: false
 ---

@@ -15,6 +15,9 @@ gallery:
   - ../../assets/uploads/la-hacienda-b-living.jpg
   - ../../assets/uploads/la-hacienda-b-interior-1.jpg
   - ../../assets/uploads/la-hacienda-b-interior-2.jpg
+  - ../../assets/uploads/la-hacienda-b-double-height.jpg
+  - ../../assets/uploads/la-hacienda-b-lounge.jpg
+  - ../../assets/uploads/la-hacienda-b-entrance.jpg
 order: 1
 draft: false
 ---
