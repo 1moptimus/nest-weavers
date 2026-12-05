@@ -81,8 +81,7 @@ const ogImageUrl =
           document.documentElement.classList.add('loader');
         } catch (e) {}
       })();
-      // Page-to-page interlude (PageBird.astro): a blank screen where the logo bird lands on a branch while the
-      // page's images load. When arriving from another page of this site; not on reload, on the loader page, or
+      // Page-to-page flyby (PageBird.astro): the logo bird flies across the new page. When arriving from another page of this site; not on reload, on the loader page, or
       // with reduced motion.
       (function () {
         try {
@@ -97,7 +96,6 @@ const ogImageUrl =
           )
             return;
           root.classList.add('page-bird-on');
-          root.dataset.birdStart = String(performance.now());
         } catch (e) {}
       })();
     </script>
@@ -126,8 +124,7 @@ const ogImageUrl =
   </head>
   <body class="overflow-x-hidden">
     <PageLoader />
-    <!-- First in <body>, like the loader: the browser may paint before it reaches the end of the page, which
-         showed the new page for a frame before the interlude screen covered it. -->
+    <!-- First in <body>, like the loader, so the bird is there from the first paint. -->
     <PageBird />
     <Navbar />
     <main id="main">

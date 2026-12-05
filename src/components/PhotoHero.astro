@@ -182,10 +182,12 @@ const control =
 <script>
   // Hero carousel: auto-advances unless the visitor prefers reduced motion, pauses on request,
   // while a keyboard user is on its controls, and while the tab is hidden.
-  // Hero video: a muted, looping YouTube embed (from its start point, captions off) added after the page has loaded (never with reduced motion or
-  // data saver). The photos stay until YouTube reports it is playing; then the video fades in, the slideshow
-  // stops, and the pause button controls the video. Uses YouTube's postMessage protocol, so no extra script.
+  // Hero video: a muted, looping YouTube embed (from its start point, captions off) added as soon as the page is
+  // ready (never with reduced motion or data saver). Meanwhile the first photo stands still as its poster (no
+  // slideshow, so the page opens on the video rather than on photos switching); once YouTube reports it is playing,
+  // the video fades in and the pause button controls it. If it has not played within VIDEO_WAIT, the slideshow runs. Uses YouTube's postMessage protocol, so no extra script.
   const INTERVAL = 5500;
+  const VIDEO_WAIT = 12000;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   for (const root of document.querySelectorAll<HTMLElement>(
@@ -200,6 +202,12 @@ const control =
     let held = false; // hover / focus / hidden tab
     let timer: number | undefined;
     let videoOn = false; // the video is playing and shown
+    const videoBox = root.querySelector<HTMLElement>('[data-video]');
+    const saveData = (navigator as { connection?: { saveData?: boolean } })
+      .connection?.saveData;
+    // The video is on its way: hold the slideshow (and hide its arrows and dots) until it plays or VIDEO_WAIT passes.
+    let videoWait = !!videoBox && !reduce.matches && !saveData;
+    root.classList.toggle('is-video-wait', videoWait);
     let frame: HTMLIFrameElement | undefined;
     const command = (
       func: 'playVideo' | 'pauseVideo' | 'seekTo' | 'unloadModule' | 'mute',
@@ -226,7 +234,7 @@ const control =
     const schedule = () => {
       window.clearInterval(timer);
       timer = undefined;
-      if (!stopped && !held && !videoOn)
+      if (!stopped && !held && !videoOn && !videoWait)
         timer = window.setInterval(() => show(index + 1), INTERVAL);
     };
     const render = () => {
@@ -278,10 +286,13 @@ const control =
     document.addEventListener('visibilitychange', () => hold(document.hidden));
     render();
 
-    const videoBox = root.querySelector<HTMLElement>('[data-video]');
-    const saveData = (navigator as { connection?: { saveData?: boolean } })
-      .connection?.saveData;
-    if (videoBox && !reduce.matches && !saveData) {
+    if (videoBox && videoWait) {
+      window.setTimeout(() => {
+        if (videoOn) return;
+        videoWait = false;
+        root.classList.remove('is-video-wait');
+        schedule();
+      }, VIDEO_WAIT);
       const id = videoBox.dataset.video!;
       const start = Number(videoBox.dataset.videoStart) || 0;
       let lastState: unknown;
@@ -355,20 +366,20 @@ const control =
           if (state === 1 && !videoOn) {
             command('unloadModule', ['captions']);
             videoOn = true;
-            // YouTube shows its title and buttons for the first seconds of playback: reveal after they fade.
+            // YouTube shows its title and buttons for the first seconds of playback, mostly cropped off by the
+            // enlarged frame; a short wait lets the rest fade before the reveal.
             window.setTimeout(() => {
+              root.classList.remove('is-video-wait');
               root.classList.add('is-video');
               if (stopped) command('pauseVideo');
               render();
-            }, 3000);
+            }, 1000);
           }
         });
         videoBox.append(frame);
       };
-      // After the page (and its first photo) has loaded, so the video never slows the first view.
-      const later = () => window.setTimeout(startVideo, 800);
-      if (document.readyState === 'complete') later();
-      else window.addEventListener('load', later, { once: true });
+      // At once: this script runs when the page has been parsed, and the first photo is already on its way.
+      startVideo();
     }
   }
 </script>
@@ -421,14 +432,25 @@ const control =
     opacity: 0;
     pointer-events: none;
   }
+  /* YouTube picks the stream's resolution from the player's layout size, and a CSS scale only enlarges the picture
+     it already chose (that read as blurry). So the player is laid out --q times larger than it shows and scaled
+     back down: YouTube then sends a sharper stream. 1.2 is the crop that hides YouTube's letterbox edges. */
+  .photo-hero__video {
+    --q: 2;
+  }
+  @media (max-width: 47.99rem) {
+    .photo-hero__video {
+      --q: 1.5; /* phones: sharp enough, much less data */
+    }
+  }
   .photo-hero__video :global(iframe) {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: max(100cqw, 177.78cqh);
-    height: max(56.25cqw, 100cqh);
+    width: calc(max(100cqw, 177.78cqh) * var(--q));
+    height: calc(max(56.25cqw, 100cqh) * var(--q));
     translate: -50% -50%;
-    scale: 1.2;
+    scale: calc(1.2 / var(--q));
     border: 0;
   }
   .is-video .photo-hero__video {
@@ -442,7 +464,10 @@ const control =
   /* Only pause/play applies to the video. */
   .is-video [data-prev],
   .is-video [data-next],
-  .is-video .photo-hero__dots {
+  .is-video .photo-hero__dots,
+  .is-video-wait [data-prev],
+  .is-video-wait [data-next],
+  .is-video-wait .photo-hero__dots {
     display: none;
   }
   /* Controls sit on solid chips, so they stay legible on any photo. Above the overlapping panel on mobile. */

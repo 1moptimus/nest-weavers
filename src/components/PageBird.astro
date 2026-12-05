@@ -1,116 +1,65 @@
 ---
-// Page-to-page interlude: when a page is reached from another page of the site, a blank screen covers it while the
-// logo hummingbird glides in and lands on a branch, perches, and the screen fades away to the page. Meanwhile the
-// images in the first screen load, so the page appears complete. Waits for them (at least MIN_MS, at most MAX_MS).
+// Page-to-page flyby: when a page is reached from another page of the site, the logo hummingbird glides in from the
+// right edge, slows, settles in the upper right of the page with its wing folded, hovers a moment and fades away
+// (about three seconds). Nothing covers the page and nothing waits: the page shows at once (with the cross-fade in
+// src/styles.css) and the bird never takes clicks.
 // The inline script in BaseLayout adds `page-bird-on` to <html> before first paint; never on the first page of a
-// visit (it has the loader), on reload, or with reduced motion. A CSS fail-safe hides it if this script fails.
-// Bird drawing: same as PageLoader.astro.
-// Smoothness: every moving part is its own HTML layer moved only with transform or opacity, which the browser runs off
-// the main thread. Animating parts inside one SVG ran on the main thread and stuttered while the new page loaded
-// underneath. All layers share the 400×260 view box, so they line up; percentages below are of that box.
+// visit (it has the loader), on reload, or with reduced motion. The flight ends invisible, so if this script fails
+// the bird is simply gone.
+// Bird drawing: same as PageLoader.astro (it faces left, the way it flies).
+// Smoothness: every moving part is its own layer moved only with transform or opacity, which the browser runs off
+// the main thread while the new page is still loading underneath.
 ---
 
-<div class="perch" aria-hidden="true">
-  <div class="perch__screen">
-    <div class="perch__art">
-      <!-- Branch from the left, with a side twig and leaves; gives a little when the bird lands, carrying the bird. -->
-      <div class="perch__layer perch__branch">
-        <!-- The wood is revealed left to right by two opposing slides (a wipe), in a box wider than the art so the
-           branch's left end, which starts outside the view box, is not cut off. -->
-        <div class="perch__wipe">
-          <div class="perch__wipe-in">
-            <svg
-              class="perch__wood-art"
-              viewBox="0 0 400 260"
-              role="presentation"
-            >
-              <path
-                class="perch__wood"
-                d="M-30 216C50 206 130 196 205 186C245 181 285 176 330 168"
-              ></path>
-              <path
-                class="perch__wood perch__twig"
-                d="M128 198C138 180 150 170 170 163"></path>
-            </svg>
-          </div>
-        </div>
-        <svg
-          class="perch__layer perch__leaves"
-          viewBox="0 0 400 260"
-          role="presentation"
-        >
+<div class="flyby" aria-hidden="true">
+  <!-- x and y on separate layers with different easings, which draws a smooth arc. -->
+  <div class="flyby__x">
+    <div class="flyby__y">
+      <div class="flyby__bird">
+        <svg class="flyby__layer" viewBox="10 0 250 210" role="presentation">
+          <g class="flyby__fill">
+            <path
+              d="M113 88C125 84 150 92 166 103C150 104 130 102 120 98C115 96 112 92 113 88Z"
+            ></path>
+            <path
+              d="M144 118C150 112 175 113 190 121C198 128 200 133 192 136C175 137 150 132 144 118Z"
+            ></path>
+            <path
+              d="M203 141C210 150 215 163 212 172C209 178 204 182 202 183C203 170 203 155 203 141Z"
+            ></path>
+          </g>
+          <g class="flyby__line">
+            <path d="M20 126C40 119 60 117 72 121"></path>
+            <path
+              d="M71 122C74 112 80 107 87 103C91 89 101 75 120 74C136 73 155 86 168 98"
+            ></path>
+            <path d="M88 101C120 99 150 104 180 107"></path>
+            <path
+              d="M124 116C132 132 150 146 170 146C178 146 186 142 189 140C194 155 196 175 194 197L226 177C222 160 210 135 181 112"
+            ></path>
+          </g>
           <path
-            class="perch__leaf"
-            d="M170 163C176 151 191 146 203 149C197 160 183 166 170 163Z"
+            class="flyby__ink"
+            d="M72 120C84 125 94 131 102 137L91 144C85 134 79 128 70 125Z"
           ></path>
-          <path
-            class="perch__leaf"
-            d="M150 174C146 161 151 149 161 143C165 155 160 168 150 174Z"
-          ></path>
-          <path
-            class="perch__leaf"
-            d="M330 168C338 158 352 155 362 159C355 168 341 171 330 168Z"
-          ></path>
-          <path
-            class="perch__leaf"
-            d="M70 207C62 196 63 184 70 177C78 186 78 199 70 207Z"></path>
         </svg>
-        <!-- Flight: x and y are animated on separate layers with different easings, which draws a smooth arc. -->
-        <div class="perch__layer perch__x">
-          <div class="perch__layer perch__y">
-            <svg class="perch__layer" viewBox="0 0 400 260" role="presentation">
-              <g transform="translate(188 103) scale(0.48)">
-                <g class="perch__fill">
-                  <path
-                    d="M113 88C125 84 150 92 166 103C150 104 130 102 120 98C115 96 112 92 113 88Z"
-                  ></path>
-                  <path
-                    d="M144 118C150 112 175 113 190 121C198 128 200 133 192 136C175 137 150 132 144 118Z"
-                  ></path>
-                  <path
-                    d="M203 141C210 150 215 163 212 172C209 178 204 182 202 183C203 170 203 155 203 141Z"
-                  ></path>
-                </g>
-                <g class="perch__line">
-                  <path d="M20 126C40 119 60 117 72 121"></path>
-                  <path
-                    d="M71 122C74 112 80 107 87 103C91 89 101 75 120 74C136 73 155 86 168 98"
-                  ></path>
-                  <path d="M88 101C120 99 150 104 180 107"></path>
-                  <path
-                    d="M124 116C132 132 150 146 170 146C178 146 186 142 189 140C194 155 196 175 194 197L226 177C222 160 210 135 181 112"
-                  ></path>
-                  <!-- Feet, gripping the branch. -->
-                  <path class="perch__feet" d="M152 146L150 155M166 147L165 156"
-                  ></path>
-                </g>
-                <path
-                  class="perch__ink"
-                  d="M72 120C84 125 94 131 102 137L91 144C85 134 79 128 70 125Z"
-                ></path>
-              </g>
-            </svg>
-            <!-- The wing on its own layers, so it can beat off the main thread too: the fold on the outer one, the
-               beat on the inner (one element cannot run two transform animations off the main thread). -->
-            <div class="perch__layer perch__wing perch__fold">
-              <svg
-                class="perch__layer perch__wing perch__flap"
-                viewBox="0 0 400 260"
-                role="presentation"
-              >
-                <g transform="translate(188 103) scale(0.48)">
-                  <path
-                    class="perch__fill"
-                    d="M176 104C195 80 220 50 243 30C243 60 235 85 215 100C200 106 185 106 176 104Z"
-                  ></path>
-                  <path
-                    class="perch__line"
-                    d="M180 107C215 109 240 95 248 55C250 40 251 25 250 12L178 84"
-                  ></path>
-                </g>
-              </svg>
-            </div>
-          </div>
+        <!-- The wing on its own layers, so it beats off the main thread too: the fold on the outer one, the beat on
+             the inner (one element cannot run two transform animations). -->
+        <div class="flyby__layer flyby__wing flyby__fold">
+          <svg
+            class="flyby__layer flyby__wing flyby__flap"
+            viewBox="10 0 250 210"
+            role="presentation"
+          >
+            <path
+              class="flyby__fill"
+              d="M176 104C195 80 220 50 243 30C243 60 235 85 215 100C200 106 185 106 176 104Z"
+            ></path>
+            <path
+              class="flyby__line"
+              d="M180 107C215 109 240 95 248 55C250 40 251 25 250 12L178 84"
+            ></path>
+          </svg>
         </div>
       </div>
     </div>
@@ -118,270 +67,126 @@
 </div>
 
 <script>
-  const MIN_MS = 2100; // flight, landing and a short perch
-  const MAX_MS = 6000;
-  const FADE_MS = 600; // the fade-out transition below
+  const FLIGHT_MS = 2600; // flight, rest and fade below, with a little to spare
   const root = document.documentElement;
-
-  /** Images the visitor sees without scrolling (hidden ones have no size). */
-  function imagesInView() {
-    return Array.from(document.images).filter((img) => {
-      const r = img.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0;
-    });
-  }
-
-  if (root.classList.contains('page-bird-on')) {
-    // Measured from when the inline script showed the screen (just before first paint).
-    const start = Number(root.dataset.birdStart) || performance.now();
-    const since = () => performance.now() - start;
-    const ready = Promise.all([
-      ...imagesInView().map((img) => img.decode().catch(() => {})),
-      document.fonts?.ready.catch(() => {}),
-    ]);
-    const giveUp = new Promise((r) =>
-      setTimeout(r, Math.max(0, MAX_MS - since())),
-    );
-    Promise.race([ready, giveUp]).then(() =>
-      setTimeout(
-        () => {
-          root.classList.add('page-bird-done');
-          setTimeout(
-            () => root.classList.remove('page-bird-on', 'page-bird-done'),
-            FADE_MS + 100,
-          );
-        },
-        Math.max(0, MIN_MS - since()),
-      ),
-    );
-  }
+  if (root.classList.contains('page-bird-on'))
+    setTimeout(() => root.classList.remove('page-bird-on'), FLIGHT_MS);
 </script>
 
 <style>
-  .perch {
+  .flyby {
     display: none;
   }
-  :global(html.page-bird-on) .perch {
+  :global(html.page-bird-on) .flyby {
     position: fixed;
     inset: 0;
     z-index: 100;
     display: block;
-    transition: visibility 0s linear 0.6s;
-    /* Fail-safe: if the script never runs, fade out on its own. */
-    animation: perch-failsafe 0.6s 8s forwards;
+    overflow: hidden;
+    pointer-events: none;
   }
-  :global(html.page-bird-done) .perch {
-    visibility: hidden;
-  }
-  /* The fade to the page, on its own layer: sharing an element with the visibility change above kept it on the main
-     thread. */
-  .perch__screen {
+  .flyby__x,
+  .flyby__y {
     position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    background: var(--color-surface);
-    transition: opacity 0.6s ease;
+    top: 0;
+    left: 0;
+    will-change: transform, opacity;
   }
-  :global(html.page-bird-done) .perch__screen {
-    opacity: 0;
-  }
-  .perch__art {
+  .flyby__bird {
     position: relative;
-    width: min(84vw, 30rem);
-    aspect-ratio: 400 / 260;
+    width: clamp(4.5rem, 10vw, 7rem);
+    aspect-ratio: 250 / 210;
+    will-change: transform, opacity;
   }
-  .perch__layer {
+  .flyby__layer {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     overflow: visible;
   }
-  .perch__branch,
-  .perch__x,
-  .perch__y,
-  .perch__wing,
-  .perch__leaves,
-  .perch__wipe,
-  .perch__wipe-in {
-    will-change: transform, opacity;
-  }
-  /* The wipe box: 10% wider than the art on each side (so 120% wide); the wood drawing sits back over the art. */
-  .perch__wipe,
-  .perch__wipe-in {
-    position: absolute;
-    inset: 0 -10%;
-  }
-  .perch__wipe {
-    overflow: hidden;
-  }
-  .perch__wood-art {
-    position: absolute;
-    top: 0;
-    left: 8.333%;
-    width: 83.333%;
-    height: 100%;
-    overflow: visible;
-  }
 
-  /* Line art in the logo's style: ink outline, sky-blue fills; the branch in the accent brown. */
-  .perch__fill {
+  /* Line art in the logo's style: ink outline, sky-blue fills. */
+  .flyby__fill {
     fill: var(--color-accent-sky);
   }
-  .perch__line {
+  .flyby__line {
     fill: none;
     stroke: var(--color-ink);
     stroke-width: 5.5;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .perch__feet {
-    stroke-width: 4;
-  }
-  .perch__ink {
+  .flyby__ink {
     fill: var(--color-ink);
   }
-  .perch__wood {
-    fill: none;
-    stroke: var(--color-accent-brown);
-    stroke-width: 3;
-    stroke-linecap: round;
+
+  /* 0.15–1.75s: a long, slowing glide in from the right edge to its resting place in the upper right. */
+  .flyby__x {
+    animation: flyby-x 1.6s cubic-bezier(0.22, 0.8, 0.3, 1) 0.15s both;
   }
-  .perch__twig {
-    stroke-width: 2;
+  .flyby__y {
+    animation: flyby-y 1.6s cubic-bezier(0.35, 0.1, 0.25, 1) 0.15s both;
   }
-  .perch__leaf {
-    fill: var(--color-hero-bg);
-    stroke: var(--color-accent-brown);
-    stroke-width: 1.6;
-    stroke-linejoin: round;
+  /* 1.75–2.25s: hovers with a gentle bob, then 2.25–2.45s fades away. */
+  .flyby__bird {
+    animation:
+      flyby-bob 0.5s ease-in-out 1.75s both,
+      flyby-out 0.2s ease-in 2.25s forwards;
+  }
+  /* Wings beat through the flight, slowing as it lands, then fold while it rests. */
+  .flyby__wing {
+    /* The shoulder: (179, 106) in the drawing. */
+    transform-origin: 67.6% 50.48%;
+    will-change: transform;
+  }
+  .flyby__flap {
+    animation: flyby-flap 0.2s ease-in-out 0.15s 7;
+  }
+  .flyby__fold {
+    animation: flyby-fold 0.4s ease-out 1.55s forwards;
   }
 
-  /* 0.1–0.9s: the branch draws in, left to right; the leaves follow. */
-  .perch__wipe {
-    animation: perch-wipe 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both;
-  }
-  .perch__wipe-in {
-    animation: perch-wipe-in 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both;
-  }
-  .perch__leaves {
-    opacity: 0;
-    animation: perch-appear 0.5s ease 0.55s forwards;
-  }
-
-  /* 0.25–1.45s: the glide in from the upper right, slowing to land. */
-  .perch__x {
-    animation: perch-x 1.2s cubic-bezier(0.2, 0.75, 0.35, 1) 0.25s both;
-  }
-  .perch__y {
-    transform-origin: 0 0;
-    animation: perch-y 1.2s cubic-bezier(0.45, 0.15, 0.3, 1) 0.25s both;
-  }
-
-  /* Wings beat through the flight, then fold as it lands. */
-  .perch__wing {
-    /* The shoulder: (179, 106) in the bird's drawing, which is (273.9, 153.9) in the view box. */
-    transform-origin: 68.48% 59.19%;
-  }
-  .perch__flap {
-    animation: perch-flap 0.16s ease-in-out 0.25s 7;
-  }
-  .perch__fold {
-    animation: perch-fold 0.3s ease-out 1.37s forwards;
-  }
-
-  /* 1.42s: the branch gives a little under the landing bird (which it carries) and springs back. */
-  .perch__branch {
-    transform-origin: 0 83.08%; /* (0, 216) in the view box: where the branch enters */
-    animation: perch-give 0.9s cubic-bezier(0.3, 0.6, 0.3, 1) 1.42s both;
-  }
-
-  @keyframes perch-wipe {
+  @keyframes flyby-x {
     from {
-      transform: translateX(-100%);
+      transform: translateX(100vw);
     }
     to {
-      transform: none;
+      transform: translateX(min(70vw, calc(100vw - 9rem)));
     }
   }
-  @keyframes perch-wipe-in {
+  @keyframes flyby-y {
     from {
-      transform: translateX(100%);
-    }
-    to {
-      transform: none;
-    }
-  }
-  @keyframes perch-appear {
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes perch-x {
-    from {
-      transform: translateX(65%); /* 260 of the 400-wide view box */
+      transform: translateY(48vh) rotate(-12deg);
       opacity: 0;
     }
     15% {
       opacity: 1;
     }
     to {
-      transform: none;
+      transform: translateY(22vh);
       opacity: 1;
     }
   }
-  @keyframes perch-y {
-    from {
-      transform: translateY(-73.08%) rotate(-8deg); /* 190 of 260 high */
-    }
-    to {
-      transform: none;
+  @keyframes flyby-bob {
+    50% {
+      transform: translateY(-0.35rem);
     }
   }
-  @keyframes perch-flap {
+  @keyframes flyby-out {
+    to {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
+  @keyframes flyby-flap {
     50% {
       transform: rotate(48deg) scale(0.92, 0.7);
     }
   }
-  @keyframes perch-fold {
+  @keyframes flyby-fold {
     to {
       transform: rotate(34deg) scale(0.9, 0.78);
     }
-  }
-  @keyframes perch-give {
-    30% {
-      transform: rotate(0.6deg);
-    }
-    65% {
-      transform: rotate(-0.15deg);
-    }
-    to {
-      transform: none;
-    }
-  }
-  @keyframes perch-fade-in {
-    from {
-      opacity: 0;
-    }
-  }
-  @keyframes perch-failsafe {
-    to {
-      opacity: 0;
-      visibility: hidden;
-    }
-  }
-
-  /* The menu bar normally has its own layer in page transitions (Navbar.astro), drawn above everything, so it showed
-     over the blank screen and then vanished when the transition ended. With the interlude it stays under the screen. */
-  :global(html.page-bird-on .site-header) {
-    view-transition-name: none;
-  }
-  /* With the interlude, the page-to-page view transition is a quick cross-fade into the blank screen. */
-  :global(html.page-bird-on::view-transition-new(root)) {
-    animation: perch-fade-in 0.2s ease both;
-  }
-  :global(html.page-bird-on::view-transition-old(root)) {
-    animation-duration: 0.2s;
   }
 </style>
