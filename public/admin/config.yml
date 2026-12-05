@@ -161,6 +161,7 @@ collections:
                       - { label: Timeline (numbered stages), value: timeline }
                       - { label: Questions and answers (expandable), value: faq }
                       - { label: Closing message (with consultation button), value: closing }
+                      - { label: Icon grid (two columns in a frame; pick an icon per item), value: icons }
                     default: cards
                   - label: Items
                     name: items
@@ -170,6 +171,20 @@ collections:
                     fields:
                       - { label: Title, name: title, widget: string }
                       - { label: Text, name: text, widget: text, required: false }
+                      - label: Icon
+                        name: icon
+                        widget: select
+                        required: false
+                        hint: "Only used by the Icon grid layout."
+                        options:
+                          - { label: Calendar, value: calendar }
+                          - { label: Layers, value: layers }
+                          - { label: Shield, value: shield }
+                          - { label: Home, value: home }
+                          - { label: Globe, value: globe }
+                          - { label: Clipboard, value: clipboard }
+                          - { label: Palette, value: palette }
+                          - { label: Handshake, value: handshake }
           - name: why-us
             label: Why Us
             widget: object
@@ -201,6 +216,7 @@ collections:
                       - { label: Timeline (numbered stages), value: timeline }
                       - { label: Questions and answers (expandable), value: faq }
                       - { label: Closing message (with consultation button), value: closing }
+                      - { label: Icon grid (two columns in a frame; pick an icon per item), value: icons }
                     default: cards
                   - label: Items
                     name: items
@@ -210,6 +226,20 @@ collections:
                     fields:
                       - { label: Title, name: title, widget: string }
                       - { label: Text, name: text, widget: text, required: false }
+                      - label: Icon
+                        name: icon
+                        widget: select
+                        required: false
+                        hint: "Only used by the Icon grid layout."
+                        options:
+                          - { label: Calendar, value: calendar }
+                          - { label: Layers, value: layers }
+                          - { label: Shield, value: shield }
+                          - { label: Home, value: home }
+                          - { label: Globe, value: globe }
+                          - { label: Clipboard, value: clipboard }
+                          - { label: Palette, value: palette }
+                          - { label: Handshake, value: handshake }
           - name: about-us
             label: About Us
             widget: object
@@ -221,8 +251,22 @@ collections:
                 widget: list
                 required: false
                 summary: "{{fields.text}}"
-                hint: "The studio's story, shown beside the founders photo. One entry per paragraph, in order."
+                hint: "The studio's story, shown beside the founders photo. One entry per paragraph, in order. Not shown while 'At a glance' has points."
                 field: { label: Paragraph, name: text, widget: text }
+              - label: At a glance
+                name: glance
+                widget: object
+                required: false
+                hint: "Key points shown as a bulleted list beside the founders photo, in place of the story."
+                fields:
+                  - { label: Heading, name: heading, widget: string, required: false, hint: "Optional: leave empty to show the points without a heading." }
+                  - label: Points
+                    name: items
+                    widget: list
+                    summary: "{{fields.title}}"
+                    fields:
+                      - { label: Title, name: title, widget: string, hint: "Shown in bold, e.g. Established in 2021" }
+                      - { label: Text, name: text, widget: text, required: false }
               - label: Content sections
                 name: sections
                 widget: list
@@ -248,6 +292,7 @@ collections:
                       - { label: Timeline (numbered stages), value: timeline }
                       - { label: Questions and answers (expandable), value: faq }
                       - { label: Closing message (with consultation button), value: closing }
+                      - { label: Icon grid (two columns in a frame; pick an icon per item), value: icons }
                     default: cards
                   - label: Items
                     name: items
@@ -257,6 +302,20 @@ collections:
                     fields:
                       - { label: Title, name: title, widget: string }
                       - { label: Text, name: text, widget: text, required: false }
+                      - label: Icon
+                        name: icon
+                        widget: select
+                        required: false
+                        hint: "Only used by the Icon grid layout."
+                        options:
+                          - { label: Calendar, value: calendar }
+                          - { label: Layers, value: layers }
+                          - { label: Shield, value: shield }
+                          - { label: Home, value: home }
+                          - { label: Globe, value: globe }
+                          - { label: Clipboard, value: clipboard }
+                          - { label: Palette, value: palette }
+                          - { label: Handshake, value: handshake }
           - name: gallery
             label: Gallery
             widget: object
@@ -294,6 +353,7 @@ collections:
                       - { label: Timeline (numbered stages), value: timeline }
                       - { label: Questions and answers (expandable), value: faq }
                       - { label: Closing message (with consultation button), value: closing }
+                      - { label: Icon grid (two columns in a frame; pick an icon per item), value: icons }
                     default: cards
                   - label: Items
                     name: items
@@ -303,6 +363,20 @@ collections:
                     fields:
                       - { label: Title, name: title, widget: string }
                       - { label: Text, name: text, widget: text, required: false }
+                      - label: Icon
+                        name: icon
+                        widget: select
+                        required: false
+                        hint: "Only used by the Icon grid layout."
+                        options:
+                          - { label: Calendar, value: calendar }
+                          - { label: Layers, value: layers }
+                          - { label: Shield, value: shield }
+                          - { label: Home, value: home }
+                          - { label: Globe, value: globe }
+                          - { label: Clipboard, value: clipboard }
+                          - { label: Palette, value: palette }
+                          - { label: Handshake, value: handshake }
               - label: Form dropdowns
                 name: enquiryFields
                 widget: list

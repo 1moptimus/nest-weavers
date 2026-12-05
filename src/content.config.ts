@@ -47,10 +47,29 @@ const pageSection = z.object({
       'timeline',
       'faq',
       'closing',
+      'icons',
     ])
     .default('cards'),
   items: z
-    .array(z.object({ title: z.string(), text: z.string().optional() }))
+    .array(
+      z.object({
+        title: z.string(),
+        text: z.string().optional(),
+        // Line icon for the "icons" layout (src/components/LineIcon.astro).
+        icon: z
+          .enum([
+            'calendar',
+            'layers',
+            'shield',
+            'home',
+            'globe',
+            'clipboard',
+            'palette',
+            'handshake',
+          ])
+          .optional(),
+      }),
+    )
     .default([]),
 });
 
@@ -74,6 +93,20 @@ const pages = defineCollection({
         highlight: z.string().optional(),
         // Optional long-form text in paragraphs (about page: the studio's story, beside the founders photo).
         story: z.array(z.string().trim().min(1)).default([]),
+        // Optional key points (about page: a bulleted list beside the founders photo, shown instead of the story).
+        glance: z
+          .object({
+            heading: z.string().trim().optional(),
+            items: z
+              .array(
+                z.object({
+                  title: z.string().trim().min(1),
+                  text: z.string().trim().optional(),
+                }),
+              )
+              .min(1),
+          })
+          .optional(),
         sections: z.array(pageSection).default([]),
         // Optional dropdowns on a form (used by the contact page). The label is also the field name in the enquiry email.
         enquiryFields: z

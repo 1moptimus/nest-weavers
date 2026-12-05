@@ -1,7 +1,8 @@
 ---
-// Page-to-page flyby: when a page is reached from another page of the site, the logo hummingbird glides in from the
-// right edge, slows, settles in the upper right of the page with its wing folded, hovers a moment and fades away
-// (about three seconds). Nothing covers the page and nothing waits: the page shows at once (with the cross-fade in
+// Page-to-page flyby: when a page is reached from another page of the site, the logo hummingbird appears large in the
+// centre of the screen and flies up to the header logo, facing the way the logo's bird does, shrinking smoothly as it
+// goes; it lands exactly over that bird, rests a moment and fades away, leaving the logo's own bird (about 2.5
+// seconds). Nothing covers the page and nothing waits: the page shows at once (with the cross-fade in
 // src/styles.css) and the bird never takes clicks.
 // The inline script in BaseLayout adds `page-bird-on` to <html> before first paint; never on the first page of a
 // visit (it has the loader), on reload, or with reduced motion. The flight ends invisible, so if this script fails
@@ -43,9 +44,8 @@
             d="M72 120C84 125 94 131 102 137L91 144C85 134 79 128 70 125Z"
           ></path>
         </svg>
-        <!-- The wing on its own layers, so it beats off the main thread too: the fold on the outer one, the beat on
-             the inner (one element cannot run two transform animations). -->
-        <div class="flyby__layer flyby__wing flyby__fold">
+        <!-- The wing on its own layer, so it beats off the main thread too. -->
+        <div class="flyby__layer">
           <svg
             class="flyby__layer flyby__wing flyby__flap"
             viewBox="10 0 250 210"
@@ -67,10 +67,46 @@
 </div>
 
 <script>
-  const FLIGHT_MS = 2600; // flight, rest and fade below, with a little to spare
+  const FLIGHT_MS = 2700; // flight, rest and fade below, with a little to spare
+  const START_SCALE = 1.5; // size at the start, in the centre (keep in step with flyby-shrink below)
+  // Where the bird sits in logo.png (1457 x 739), as the box of this drawing's viewBox: left, top and width.
+  const LOGO_W = 1457;
+  const LOGO_H = 739;
+  const BIRD = { x: 1009.6, y: 187.6, w: 258.7 };
   const root = document.documentElement;
-  if (root.classList.contains('page-bird-on'))
+  if (root.classList.contains('page-bird-on')) {
+    // Start in the centre of the screen and aim the landing at the logo's bird: the keyframes read these variables,
+    // so the flight follows them. Positions are the bird's top-left corner (it scales from there).
+    const flyby = document.querySelector<HTMLElement>('.flyby');
+    const bird = document.querySelector<HTMLElement>('.flyby__bird');
+    const logo = document.querySelector<HTMLElement>('.site-header__logo img');
+    const r = logo?.getBoundingClientRect();
+    if (flyby && bird && r && r.width && bird.offsetWidth) {
+      flyby.style.setProperty(
+        '--from-x',
+        `${(innerWidth - bird.offsetWidth * START_SCALE) / 2}px`,
+      );
+      flyby.style.setProperty(
+        '--from-y',
+        `${(innerHeight - bird.offsetHeight * START_SCALE) / 2}px`,
+      );
+      flyby.style.setProperty(
+        '--to-x',
+        `${r.left + (r.width * BIRD.x) / LOGO_W}px`,
+      );
+      flyby.style.setProperty(
+        '--to-y',
+        `${r.top + (r.height * BIRD.y) / LOGO_H}px`,
+      );
+      flyby.style.setProperty(
+        '--to-s',
+        `${(r.width * BIRD.w) / LOGO_W / bird.offsetWidth}`,
+      );
+    } else if (flyby) {
+      flyby.remove(); // no logo to land on: skip the flight rather than land on nothing
+    }
     setTimeout(() => root.classList.remove('page-bird-on'), FLIGHT_MS);
+  }
 </script>
 
 <style>
@@ -84,6 +120,12 @@
     display: block;
     overflow: hidden;
     pointer-events: none;
+    /* Landing spot and size; set from the logo's real position by the script above. */
+    --from-x: 40vw;
+    --from-y: 40vh;
+    --to-x: calc(1rem + 72px);
+    --to-y: 23px;
+    --to-s: 0.2;
   }
   .flyby__x,
   .flyby__y {
@@ -96,6 +138,7 @@
     position: relative;
     width: clamp(4.5rem, 10vw, 7rem);
     aspect-ratio: 250 / 210;
+    transform-origin: 0 0;
     will-change: transform, opacity;
   }
   .flyby__layer {
@@ -121,72 +164,67 @@
     fill: var(--color-ink);
   }
 
-  /* 0.15–1.75s: a long, slowing glide in from the right edge to its resting place in the upper right. */
+  /* 0.1–1.7s: from the centre up to the logo's bird, shrinking to its size. Position and size share one gentle
+     ease-out (y a touch later, which bows the path slightly), so the bird glides in and settles without braking. */
   .flyby__x {
-    animation: flyby-x 1.6s cubic-bezier(0.22, 0.8, 0.3, 1) 0.15s both;
+    animation: flyby-x 1.6s cubic-bezier(0.33, 0.1, 0.25, 1) 0.1s both;
   }
   .flyby__y {
-    animation: flyby-y 1.6s cubic-bezier(0.35, 0.1, 0.25, 1) 0.15s both;
+    animation: flyby-y 1.6s cubic-bezier(0.4, 0.05, 0.25, 1) 0.1s both;
   }
-  /* 1.75–2.25s: hovers with a gentle bob, then 2.25–2.45s fades away. */
+  /* 1.7–2.1s: rests over the logo's bird, then 2.1–2.5s fades away into it. */
   .flyby__bird {
     animation:
-      flyby-bob 0.5s ease-in-out 1.75s both,
-      flyby-out 0.2s ease-in 2.25s forwards;
+      flyby-shrink 1.6s cubic-bezier(0.33, 0.1, 0.25, 1) 0.1s both,
+      flyby-out 0.4s ease-in-out 2.1s forwards;
   }
-  /* Wings beat through the flight, slowing as it lands, then fold while it rests. */
+  /* Wings beat evenly through the flight and stop raised, the logo's pose. */
   .flyby__wing {
     /* The shoulder: (179, 106) in the drawing. */
     transform-origin: 67.6% 50.48%;
     will-change: transform;
   }
   .flyby__flap {
-    animation: flyby-flap 0.2s ease-in-out 0.15s 7;
-  }
-  .flyby__fold {
-    animation: flyby-fold 0.4s ease-out 1.55s forwards;
+    animation: flyby-flap 0.2s ease-in-out 0.1s 8;
   }
 
   @keyframes flyby-x {
     from {
-      transform: translateX(100vw);
+      transform: translateX(var(--from-x));
     }
     to {
-      transform: translateX(min(70vw, calc(100vw - 9rem)));
+      transform: translateX(var(--to-x));
     }
   }
   @keyframes flyby-y {
     from {
-      transform: translateY(48vh) rotate(-12deg);
+      transform: translateY(var(--from-y));
       opacity: 0;
     }
     15% {
       opacity: 1;
     }
     to {
-      transform: translateY(22vh);
+      transform: translateY(var(--to-y));
       opacity: 1;
     }
   }
-  @keyframes flyby-bob {
-    50% {
-      transform: translateY(-0.35rem);
+  @keyframes flyby-shrink {
+    from {
+      transform: scale(1.5);
+    }
+    to {
+      transform: scale(var(--to-s));
     }
   }
   @keyframes flyby-out {
     to {
       opacity: 0;
-      transform: translateY(-0.5rem);
     }
   }
   @keyframes flyby-flap {
     50% {
       transform: rotate(48deg) scale(0.92, 0.7);
-    }
-  }
-  @keyframes flyby-fold {
-    to {
-      transform: rotate(34deg) scale(0.9, 0.78);
     }
   }
 </style>

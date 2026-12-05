@@ -328,13 +328,89 @@
   "about-us": {
     "heroTitle": "About Nest Weavers",
     "heroText": "Design with Vision. Execution with Integrity.",
-    "story": [
-      "Founded in 2021 by three young professionals united by a shared vision, Nest Weavers was established to bring a more organised, transparent and dependable approach to the interior design and execution industry. We envisioned a single-window system where design, planning, procurement, coordination and execution come together through one accountable team, eliminating the complexities that often accompany interior projects.",
-      "In an industry where fragmented responsibilities, unclear quotations, hidden costs, unreliable commitments and communication gaps can make the process overwhelming, we set out to create a different experience. At Nest Weavers, transparency is not an added feature; it is the foundation of how we operate. From clearly documented scopes and detailed quotations to structured communication channels, defined terms and continuous project updates, every stage is approached with clarity and accountability. Our commitment is to minimise uncertainties, maintain financial transparency and deliver a process our clients can trust.",
-      "Our expertise lies in luxury and bespoke residential projects, including independent villas, bungalows, premium apartments, gated communities, farmhouses, weekend homes and renovations. We also have a dedicated focus on supporting NRIs and overseas homeowners building or transforming their homes in India. Understanding the challenges of managing a project from another country, we place particular emphasis on documentation, proactive communication, coordinated execution and consistent follow-through.",
-      "We believe that creating a home should be an exciting experience, not an exhausting responsibility. By bringing every aspect of the project under one coordinated system, we allow our clients to step back from the everyday complexities of execution and focus on what truly matters to them. At Nest Weavers, we don't just create interiors; we create a more reassuring, structured and rewarding journey towards the space our clients envision."
-    ],
+    "glance": {
+      "items": [
+        {
+          "title": "Established in 2021",
+          "text": "Founded by three young professionals with a shared vision to transform the interior design and execution experience."
+        },
+        {
+          "title": "End-to-End Solutions",
+          "text": "An integrated, single-window approach covering design, planning, procurement, coordination and execution."
+        },
+        {
+          "title": "Transparency & Accountability",
+          "text": "Clearly documented scopes, detailed quotations, defined terms and structured communication at every stage."
+        },
+        {
+          "title": "Luxury Residential Expertise",
+          "text": "Specialising in bespoke interiors for independent villas, bungalows, premium apartments, gated communities, farmhouses and weekend homes."
+        },
+        {
+          "title": "NRI & Overseas Client Support",
+          "text": "Dedicated coordination, documentation and project monitoring for homeowners managing their projects remotely."
+        },
+        {
+          "title": "Structured Project Management",
+          "text": "Systematic planning, coordinated teams, regular progress updates and consistent execution follow-through."
+        },
+        {
+          "title": "Design Meets Execution",
+          "text": "Bringing creative vision and practical execution expertise together under one coordinated system."
+        },
+        {
+          "title": "Client-Centric Approach",
+          "text": "Prioritising trust, clarity, reliability and a seamless experience from initial consultation to final handover."
+        }
+      ]
+    },
     "sections": [
+      {
+        "heading": "At a glance",
+        "style": "icons",
+        "items": [
+          {
+            "title": "Established 2021",
+            "text": "Built on a vision of organised, dependable interiors.",
+            "icon": "calendar"
+          },
+          {
+            "title": "End-to-End Solutions",
+            "text": "Design to execution under one coordinated team.",
+            "icon": "layers"
+          },
+          {
+            "title": "Transparent Processes",
+            "text": "Clear documentation, quotations and commitments.",
+            "icon": "shield"
+          },
+          {
+            "title": "Luxury Residences",
+            "text": "Villas, bungalows, apartments and bespoke homes.",
+            "icon": "home"
+          },
+          {
+            "title": "NRI Homeowners",
+            "text": "Reliable coordination for overseas projects.",
+            "icon": "globe"
+          },
+          {
+            "title": "Project Management",
+            "text": "Structured planning and execution oversight.",
+            "icon": "clipboard"
+          },
+          {
+            "title": "Design Excellence",
+            "text": "Thoughtful concepts with practical detailing.",
+            "icon": "palette"
+          },
+          {
+            "title": "Built on Trust",
+            "text": "Accountability from consultation to handover.",
+            "icon": "handshake"
+          }
+        ]
+      },
       {
         "heading": "Who we work with",
         "style": "columns",

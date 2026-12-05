@@ -1,8 +1,10 @@
 ---
 // One left-aligned content section from the "pages" collection, in one of the editorial layouts:
 // statements (large lines), columns, tiles (a mosaic of titled tiles), questions (speech bubbles), rows, band (checklist on the brand pattern), timeline (numbered stages),
-// faq (expandable questions) or closing (large message with a button). Used by PageSections.astro.
+// faq (expandable questions), icons (a framed two-column grid, each item under a line icon) or closing (large message
+// with a button). Used by PageSections.astro.
 import type { CollectionEntry } from 'astro:content';
+import LineIcon from './LineIcon.astro';
 
 type Section = CollectionEntry<'pages'>['data']['sections'][number];
 interface Props {
@@ -234,6 +236,32 @@ const split = ['statements', 'questions', 'band', 'faq'].includes(style);
                     </p>
                   )}
                 </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {items.length > 0 && style === 'icons' && (
+          <ul
+            data-reveal-items
+            class="mt-10 grid gap-x-12 gap-y-8 rounded-xl border border-[var(--color-line)] bg-[var(--color-card)] p-6 shadow-[var(--card-shadow)] sm:mt-14 sm:grid-cols-2 sm:gap-y-10 sm:p-10"
+          >
+            {items.map((item) => (
+              <li>
+                {item.icon && (
+                  <LineIcon
+                    name={item.icon}
+                    class="size-7 text-[var(--color-accent-brown)]"
+                  />
+                )}
+                <h3 class="mt-3 font-serif text-[clamp(1.2rem,2vw,1.45rem)] leading-tight">
+                  {item.title}
+                </h3>
+                {item.text && (
+                  <p class="mt-1.5 leading-relaxed text-[var(--color-ink-muted)]">
+                    {item.text}
+                  </p>
+                )}
               </li>
             ))}
           </ul>
