@@ -9,16 +9,11 @@ const page = await getEntry('pages', 'contact-us');
 if (!page)
   throw new Error('Missing "contact-us" entry in src/content/pages/pages.json');
 const { heroTitle, heroText, sections, enquiryFields } = page.data;
-// The inline "sent" note reuses the thank-you page copy, so the client edits it in one place (/admin).
-const thanks = await getEntry('pages', 'thank-you');
-const sentText =
-  thanks?.data.heroText ?? 'Thank you, your message has been sent.';
-
 // The form posts to Web3Forms (no backend), which emails each message to the studio.
 // Set PUBLIC_WEB3FORMS_KEY in .env / Cloudflare Pages. The key is public by design: it only allows sending to the studio's address.
 const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY as string | undefined;
-// With JS the form sends in the background and shows an inline note (script below).
-// Without JS, Web3Forms redirects the visitor to our own thank-you page.
+// After sending, visitors land on our own thank-you page: with JS the script below goes there once the
+// message is accepted (errors stay inline, keeping what was typed); without JS, Web3Forms redirects there.
 const thanksUrl = new URL('/thank-you/', Astro.url).toString();
 
 const field =
@@ -181,7 +176,6 @@ const field =
         role="status"
         aria-live="polite"
         tabindex="-1"
-        data-sent={sentText}
       >
       </p>
       {
@@ -197,7 +191,7 @@ const field =
 </BaseLayout>
 
 <script>
-  // Progressive enhancement: send in the background and show the result inline.
+  // Progressive enhancement: send in the background, then go to the thank-you page; show errors inline.
   const form = document.querySelector<HTMLFormElement>('#enquiry');
   const status = document.querySelector<HTMLElement>('#enquiry-status');
   const button = form?.querySelector<HTMLButtonElement>(
@@ -221,12 +215,10 @@ const field =
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) throw new Error(data.message);
-      form.reset();
-      status.textContent = status.dataset.sent ?? '';
+      window.location.assign('/thank-you/');
     } catch {
       status.textContent =
         'Sorry, your message could not be sent. Please try again, or call or email us using the studio details.';
-    } finally {
       button.disabled = false;
       button.textContent = label;
       status.focus();
