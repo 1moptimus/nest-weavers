@@ -11,7 +11,7 @@ Marketing/portfolio website for **Nest Weavers**, an interior design firm. Repla
 - **Astro** (static output); interactivity via small `<script>` blocks. React is not installed: add `@astrojs/react` only when the first island genuinely needs it
 - **Tailwind CSS v4** (via `@tailwindcss/vite`, configured in `src/styles.css`)
 - **TypeScript** (strict; pinned to 6.x because `@astrojs/check` does not yet support 7)
-- Hosting: **Cloudflare Pages** (build `npm run build`, output `dist`, set `NODE_VERSION=22.23.5`, matching `.nvmrc`; Astro needs Node >= 22.23.4)
+- Hosting: **Cloudflare Workers** with static assets (`wrangler.jsonc`; build `npm run build`, deploy `npx wrangler deploy` serves `dist`; `/api/*` goes to `worker/index.js`, which runs the `functions/api/*` login handlers; do not add `@astrojs/cloudflare`; set `NODE_VERSION=22.23.5`, matching `.nvmrc`; Astro needs Node >= 22.23.4)
 
 ## Commands
 

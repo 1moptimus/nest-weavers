@@ -1,0 +1,15 @@
+// Cloudflare Workers deploy config (Workers Builds runs `npx wrangler deploy` after `npm run build`).
+// The site is static: Workers Static Assets serves `dist` (including `_redirects` and `_headers`).
+// Only /api/* reaches worker/index.js, which runs the /admin GitHub login (functions/api/*.js).
+// Having this file committed also stops wrangler from auto-installing the @astrojs/cloudflare adapter.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nest-weavers",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+  },
+}
