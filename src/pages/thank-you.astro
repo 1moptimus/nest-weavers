@@ -1,5 +1,5 @@
 ---
-// Shown after the contact form is sent (Web3Forms redirects here). Kept out of search results and the sitemap.
+// Shown after the contact form is sent (the contact form sends visitors here; without JS, Web3Forms redirects here). Kept out of search results and the sitemap.
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
@@ -8,15 +8,25 @@ const page = await getEntry('pages', 'thank-you');
 if (!page)
   throw new Error('Missing "thank-you" entry in src/content/pages/pages.json');
 const { heroTitle, heroText } = page.data;
+const focus =
+  'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]';
 ---
 
 <BaseLayout title={heroTitle} description={heroText} noindex>
   <PageHeader title={heroTitle} text={heroText}>
-    <p class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
-      <a href="/projects/" class="underline underline-offset-4">
+    <p class="mt-8 flex flex-wrap gap-4">
+      <a
+        href="/projects/"
+        class={`inline-block rounded-md bg-[var(--color-ink)] px-6 py-3 text-[var(--color-surface)] hover:opacity-90 ${focus}`}
+      >
         Explore our projects
       </a>
-      <a href="/" class="underline underline-offset-4">Back to home</a>
+      <a
+        href="/"
+        class={`inline-block rounded-md border border-[var(--color-ink)] px-6 py-3 hover:bg-[var(--color-ink)] hover:text-[var(--color-surface)] ${focus}`}
+      >
+        Back to home
+      </a>
     </p>
   </PageHeader>
 </BaseLayout>
